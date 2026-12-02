@@ -1,0 +1,2890 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="tool">
+  <meta name="design-style" content="sticker">
+  <title>Aventure Européenne — Jeu Éducatif sur l’Union européenne</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,100..1000;1,9..40,100..1000&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@1.43.0/dist/umd/lucide.min.js"></script>
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* 1. Sticker style palette adapted to EU Royal Blue & Gold Stars */
+      --background: #f5f7ff;               /* crisp warm sky-white */
+      --surface-container-low: #ffffff;    /* pure white floating cards */
+      --surface-container: #eaf0ff;        /* soft royal-blue tint well */
+      --surface-container-high: #dbe4fc;   /* deeper blue-tint tracks, hover fills */
+
+      /* Ink */
+      --on-surface: #0f1b3d;               /* deep European navy: headlines and body */
+      --on-surface-variant: #445175;       /* slate navy: captions, secondary text */
+
+      /* Rules */
+      --outline: #7c8cb8;                  /* soft indigo: input and control borders */
+      --outline-variant: #cdd7f2;          /* pale blue: subtle dividers and table lines */
+
+      /* Accents */
+      --primary: #003399;                  /* EU Royal Blue: primary actions, emphasis */
+      --on-primary: #ffffff;
+      --primary-container: #ffcc00;        /* EU Gold Stars: badges, highlights */
+      --on-primary-container: #0f1b3d;
+      --secondary: #1b56c6;                /* bright royal azure: secondary actions, tags */
+      --on-secondary: #ffffff;
+      --tertiary: #e6a700;                 /* rich star gold: fills, progress bars (never small text) */
+      --gold-soft: #fff6cc;                /* warm pale gold surface for unlocked badges */
+      --error: #c62828;
+      --error-container: #fde8e8;
+      --on-error: #ffffff;
+
+      /* Data series */
+      --data-1: #003399;
+      --data-2: #1b56c6;
+      --data-3: #e6a700;
+      --data-4: #15803d;
+      --data-context: #b8c4e0;
+
+      /* Fonts */
+      --font-headline: 'DM Sans', sans-serif;
+      --font-body: 'DM Sans', sans-serif;
+      --font-label: 'DM Sans', sans-serif;
+
+      /* Shape */
+      --rounded: 1.125rem;
+      --rounded-lg: 2rem;
+      --rounded-full: 9999px;
+
+      /* Style effects (Sticker colorful tinted shadows) */
+      --shadow-blue: 0 6px 20px rgb(0 51 153 / 0.14);
+      --shadow-blue-deep: 0 12px 28px rgb(0 51 153 / 0.24);
+      --shadow-gold: 0 6px 20px rgb(230 167 0 / 0.22);
+      --shadow-azure: 0 6px 20px rgb(27 86 198 / 0.16);
+      --pop-scale: scale(1.03);
+      --lift: translateY(-4px);
+      --ease-bounce: cubic-bezier(0.34, 1.56, 0.64, 1);
+
+      /* 3. Shared Foundation tokens */
+      --positive: #15803d;
+      --positive-container: #dcfce7;
+      --warning: #b45309;
+      --warning-container: #fef3c7;
+      --focus: #003399;
+
+      /* Type scale (Focused Tool) */
+      --display-size: clamp(1.85rem, 1.4rem + 1.6vw, 2.65rem);
+      --headline-size: clamp(1.25rem, 1.1rem + 0.6vw, 1.6rem);
+      --subhead-size: clamp(1.0625rem, 1rem + 0.25vw, 1.2rem);
+      --body-size: clamp(0.95rem, 0.92rem + 0.15vw, 1.03rem);
+      --label-size: 0.75rem;
+
+      /* Spacing scale */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+      --space-3xl: 6rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+    }
+
+    /* Base reset */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background-color: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+    header { position: static !important; }
+    button, input, select, textarea { font-family: inherit; }
+
+    :focus-visible {
+      outline: 3px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      border: 0;
+    }
+
+    /* Layout Shell */
+    .app-shell {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: var(--space-lg);
+      display: grid;
+      gap: var(--space-lg);
+    }
+    .app-shell * { min-width: 0; }
+
+    /* Top Bar */
+    .topbar {
+      background: var(--surface-container-low);
+      border-radius: var(--rounded-lg);
+      box-shadow: var(--shadow-blue);
+      padding: var(--space-md) var(--space-lg);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: var(--space-md);
+    }
+
+    .eu-emblem {
+      width: 48px;
+      height: 48px;
+      border-radius: var(--rounded-full);
+      background: var(--primary);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      box-shadow: var(--shadow-blue);
+    }
+
+    .brand-text h1 {
+      margin: 0;
+      font-family: var(--font-headline);
+      font-size: var(--subhead-size);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--on-surface);
+      line-height: 1.15;
+    }
+    .brand-text p {
+      margin: 0;
+      font-size: var(--label-size);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--on-surface-variant);
+    }
+
+    .topbar-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+
+    /* Segmented mode toggle */
+    .segmented {
+      display: inline-flex;
+      background: var(--surface-container-high);
+      padding: var(--space-xs);
+      border-radius: var(--rounded-full);
+      gap: var(--space-xs);
+    }
+    .seg-btn {
+      border: 0;
+      background: transparent;
+      color: var(--on-surface-variant);
+      font-weight: 700;
+      font-size: 0.875rem;
+      padding: var(--space-sm) var(--space-md);
+      min-height: 44px;
+      border-radius: var(--rounded-full);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      transition: background-color var(--dur-short) var(--ease-out),
+                  color var(--dur-short) var(--ease-out),
+                  transform var(--dur-short) var(--ease-bounce);
+    }
+    .seg-btn:hover { color: var(--on-surface); }
+    .seg-btn[aria-pressed="true"] {
+      background: var(--primary);
+      color: var(--on-primary);
+      box-shadow: var(--shadow-blue);
+    }
+
+    /* Buttons & Pills */
+    .btn {
+      border: 0;
+      border-radius: var(--rounded-full);
+      font-weight: 700;
+      font-size: 0.9375rem;
+      padding: var(--space-sm) var(--space-lg);
+      min-height: 44px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-sm);
+      text-decoration: none;
+      transition: transform var(--dur-short) var(--ease-bounce),
+                  box-shadow var(--dur-short) var(--ease-out),
+                  background-color var(--dur-short) var(--ease-out);
+    }
+    .btn:hover:not(:disabled) { transform: var(--pop-scale); }
+    .btn:active:not(:disabled) { transform: scale(0.97); }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    .btn-primary {
+      background: var(--primary);
+      color: var(--on-primary);
+      box-shadow: var(--shadow-blue);
+    }
+    .btn-primary:hover:not(:disabled) { box-shadow: var(--shadow-blue-deep); }
+
+    .btn-gold {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      box-shadow: var(--shadow-gold);
+    }
+    .btn-gold:hover:not(:disabled) { box-shadow: 0 10px 26px rgb(230 167 0 / 0.34); }
+
+    .btn-secondary {
+      background: var(--secondary);
+      color: var(--on-secondary);
+      box-shadow: var(--shadow-azure);
+    }
+
+    .btn-soft {
+      background: var(--surface-container);
+      color: var(--primary);
+    }
+    .btn-soft:hover:not(:disabled) { background: var(--surface-container-high); }
+
+    .btn-danger-soft {
+      background: var(--error-container);
+      color: var(--error);
+    }
+
+    .btn-sm {
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-md);
+      font-size: 0.85rem;
+    }
+
+    /* Badges & Tags */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      border-radius: var(--rounded-full);
+      padding: var(--space-xs) var(--space-md);
+      font-size: var(--label-size);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+    .badge-gold {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+    .badge-blue {
+      background: var(--surface-container);
+      color: var(--primary);
+    }
+    .badge-positive {
+      background: var(--positive-container);
+      color: var(--positive);
+    }
+    .badge-error {
+      background: var(--error-container);
+      color: var(--error);
+    }
+
+    /* Cards & Hero Panel */
+    .card {
+      background: var(--surface-container-low);
+      border-radius: var(--rounded);
+      box-shadow: var(--shadow-blue);
+      padding: var(--space-lg);
+    }
+    .card.tint-gold { box-shadow: var(--shadow-gold); }
+    .card.tint-azure { box-shadow: var(--shadow-azure); }
+
+    .hero-panel {
+      background: var(--surface-container-low);
+      border-radius: var(--rounded-lg);
+      box-shadow: var(--shadow-blue-deep);
+      padding: var(--space-xl);
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.9fr);
+      gap: var(--space-xl);
+      align-items: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .display {
+      font-family: var(--font-headline);
+      font-weight: 900;
+      font-size: var(--display-size);
+      letter-spacing: -0.03em;
+      line-height: 1.06;
+      margin: 0 0 var(--space-md) 0;
+      color: var(--on-surface);
+    }
+    .display em {
+      font-style: normal;
+      color: var(--primary);
+    }
+
+    h2 {
+      font-family: var(--font-headline);
+      font-weight: 800;
+      font-size: var(--headline-size);
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+      margin: 0;
+    }
+
+    .label-kicker {
+      display: inline-block;
+      font-size: var(--label-size);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--primary);
+      margin-bottom: var(--space-sm);
+    }
+
+    /* Form Controls */
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-md);
+      align-items: end;
+    }
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .field label {
+      font-size: var(--label-size);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--on-surface-variant);
+    }
+    .input-pill, .select-pill {
+      width: 100%;
+      min-height: 46px;
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--rounded-full);
+      border: 2px solid var(--outline);
+      background: var(--surface-container);
+      color: var(--on-surface);
+      font-size: var(--body-size);
+      font-weight: 600;
+      transition: border-color var(--dur-short) var(--ease-out),
+                  box-shadow var(--dur-short) var(--ease-out),
+                  background-color var(--dur-short) var(--ease-out);
+    }
+    .select-pill {
+      padding-right: var(--space-xl);
+      cursor: pointer;
+    }
+    .input-pill:focus, .select-pill:focus {
+      outline: none;
+      border-color: var(--primary);
+      background: var(--surface-container-low);
+      box-shadow: 0 0 0 4px rgb(0 51 153 / 0.16);
+    }
+
+    .inline-feedback {
+      margin-top: var(--space-sm);
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--rounded-full);
+      font-size: 0.9rem;
+      font-weight: 600;
+      display: none;
+    }
+    .inline-feedback.visible { display: inline-flex; align-items: center; gap: var(--space-sm); }
+    .inline-feedback.error { background: var(--error-container); color: var(--error); }
+    .inline-feedback.success { background: var(--positive-container); color: var(--positive); }
+
+    /* EU Flag Visual Box */
+    .flag-showcase {
+      background: var(--primary);
+      border-radius: var(--rounded);
+      padding: var(--space-xl);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-md);
+      color: var(--on-primary);
+      box-shadow: var(--shadow-blue-deep);
+      text-align: center;
+    }
+    .flag-caption {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--primary-container);
+      margin: 0;
+    }
+
+    /* Player Hub */
+    .player-banner {
+      background: var(--primary);
+      color: var(--on-primary);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg) var(--space-xl);
+      box-shadow: var(--shadow-blue-deep);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-lg);
+    }
+    .player-meta {
+      display: flex;
+      align-items: center;
+      gap: var(--space-md);
+    }
+    .avatar-star {
+      width: 56px;
+      height: 56px;
+      border-radius: var(--rounded-full);
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      display: grid;
+      place-items: center;
+      font-weight: 900;
+      font-size: 1.35rem;
+      flex-shrink: 0;
+    }
+    .player-stats {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-md);
+      align-items: center;
+    }
+    .stat-pill {
+      background: rgb(255 255 255 / 0.14);
+      border-radius: var(--rounded-full);
+      padding: var(--space-sm) var(--space-md);
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-sm);
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Module Grid */
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(265px, 100%), 1fr));
+      gap: var(--space-lg);
+    }
+    .module-card {
+      background: var(--surface-container-low);
+      border-radius: var(--rounded);
+      box-shadow: var(--shadow-blue);
+      padding: var(--space-lg);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: var(--space-md);
+      transition: transform var(--dur-short) var(--ease-bounce),
+                  box-shadow var(--dur-short) var(--ease-out);
+    }
+    .module-card:nth-child(3n+2) { box-shadow: var(--shadow-gold); }
+    .module-card:nth-child(3n+3) { box-shadow: var(--shadow-azure); }
+    .module-card:hover { transform: var(--lift); }
+
+    .module-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: var(--rounded-full);
+      background: var(--surface-container);
+      color: var(--primary);
+      display: grid;
+      place-items: center;
+      margin-bottom: var(--space-sm);
+    }
+    .module-card h3 {
+      margin: 0 0 var(--space-xs) 0;
+      font-size: 1.2rem;
+      font-weight: 800;
+    }
+    .module-card p {
+      margin: 0;
+      color: var(--on-surface-variant);
+      font-size: 0.9375rem;
+    }
+
+    /* Badges Shelf */
+    .badges-shelf {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(180px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+    .trophy-chip {
+      background: var(--surface-container);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+      opacity: 0.65;
+      transition: transform var(--dur-short) var(--ease-bounce), opacity var(--dur-short) var(--ease-out);
+    }
+    .trophy-chip.unlocked {
+      background: var(--gold-soft);
+      opacity: 1;
+      box-shadow: var(--shadow-gold);
+    }
+    .trophy-chip.unlocked .trophy-icon {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+    .trophy-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: var(--rounded-full);
+      background: var(--surface-container-high);
+      color: var(--on-surface-variant);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+    .trophy-info strong {
+      display: block;
+      font-size: 0.875rem;
+      line-height: 1.2;
+    }
+    .trophy-info span {
+      display: block;
+      font-size: 0.78rem;
+      color: var(--on-surface-variant);
+    }
+
+    /* Progress Bar (Lollipop mark) */
+    .progress-track {
+      width: 100%;
+      height: 14px;
+      background: var(--surface-container-high);
+      border-radius: var(--rounded-full);
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      background: var(--tertiary);
+      border-radius: var(--rounded-full);
+      width: 0%;
+      transition: width var(--dur-long) var(--ease-out);
+    }
+    .progress-fill.blue { background: var(--primary); }
+    .progress-fill.green { background: var(--positive); }
+
+    /* Active Game Arena */
+    .arena-card {
+      background: var(--surface-container-low);
+      border-radius: var(--rounded-lg);
+      box-shadow: var(--shadow-blue-deep);
+      padding: var(--space-xl);
+      display: grid;
+      gap: var(--space-lg);
+    }
+    .arena-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+    }
+    .question-box {
+      background: var(--surface-container);
+      border-radius: var(--rounded);
+      padding: var(--space-lg);
+    }
+    .question-prompt {
+      font-family: var(--font-headline);
+      font-size: var(--headline-size);
+      font-weight: 800;
+      margin: var(--space-xs) 0 0 0;
+      color: var(--on-surface);
+      line-height: 1.25;
+    }
+
+    /* Choice Buttons */
+    .options-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+    .option-btn {
+      background: var(--surface-container-low);
+      border: 2px solid var(--outline-variant);
+      border-radius: var(--rounded);
+      padding: var(--space-md) var(--space-lg);
+      min-height: 60px;
+      text-align: left;
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--on-surface);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      box-shadow: var(--shadow-blue);
+      transition: transform var(--dur-short) var(--ease-bounce),
+                  background-color var(--dur-short) var(--ease-out),
+                  box-shadow var(--dur-short) var(--ease-out);
+    }
+    .option-btn:hover:not(:disabled) {
+      transform: var(--pop-scale);
+      background: var(--surface-container);
+      box-shadow: var(--shadow-blue-deep);
+    }
+    .option-btn.selected {
+      background: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+    }
+    .option-btn.correct {
+      background: var(--positive-container);
+      color: var(--positive);
+      border-color: var(--positive);
+    }
+    .option-btn.wrong {
+      background: var(--error-container);
+      color: var(--error);
+      border-color: var(--error);
+    }
+
+    /* Capitals Matching Board */
+    .match-board {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-lg);
+    }
+    .match-col {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+    .match-col-title {
+      font-size: var(--label-size);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--on-surface-variant);
+      margin-bottom: var(--space-xs);
+    }
+    .match-pill {
+      width: 100%;
+      min-height: 52px;
+      border-radius: var(--rounded-full);
+      border: 2px solid var(--outline);
+      background: var(--surface-container-low);
+      color: var(--on-surface);
+      font-weight: 700;
+      font-size: 0.97rem;
+      padding: var(--space-sm) var(--space-lg);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      box-shadow: var(--shadow-blue);
+      transition: transform var(--dur-short) var(--ease-bounce),
+                  background-color var(--dur-short) var(--ease-out);
+    }
+    .match-pill:hover:not(:disabled) { transform: var(--pop-scale); background: var(--surface-container); }
+    .match-pill.active {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      border-color: var(--primary);
+      box-shadow: var(--shadow-gold);
+    }
+    .match-pill.matched {
+      background: var(--positive-container);
+      color: var(--positive);
+      border-color: var(--positive);
+      cursor: default;
+      opacity: 0.88;
+      box-shadow: none;
+    }
+    .match-pill.shake {
+      background: var(--error-container);
+      color: var(--error);
+      border-color: var(--error);
+      animation: gentleShake 320ms var(--ease-out);
+    }
+
+    /* Feedback Banner during Quiz */
+    .answer-feedback {
+      border-radius: var(--rounded);
+      padding: var(--space-md) var(--space-lg);
+      display: none;
+      align-items: flex-start;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: var(--space-md);
+      animation: popIn var(--dur-short) var(--ease-bounce);
+    }
+    .answer-feedback.visible { display: flex; }
+    .answer-feedback.is-correct { background: var(--positive-container); color: var(--positive); }
+    .answer-feedback.is-wrong { background: var(--error-container); color: var(--error); }
+    .answer-feedback p { margin: var(--space-xs) 0 0 0; color: var(--on-surface); font-weight: 500; }
+
+    /* Visual Sound & Celebration Layer */
+    .visual-fx-bar {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+      min-height: 36px;
+    }
+    .confetti-burst {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 50;
+      overflow: hidden;
+    }
+    .star-particle {
+      position: absolute;
+      font-weight: 900;
+      font-size: 1.5rem;
+      color: var(--primary-container);
+      text-shadow: 0 2px 8px rgb(0 51 153 / 0.35);
+      animation: starFly 950ms var(--ease-out) forwards;
+    }
+
+    /* Musical Wave for Ode to Joy */
+    .hymn-player {
+      background: var(--primary);
+      color: var(--on-primary);
+      border-radius: var(--rounded);
+      padding: var(--space-md) var(--space-lg);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+    }
+    .eq-bars {
+      display: inline-flex;
+      align-items: flex-end;
+      gap: 4px;
+      height: 22px;
+    }
+    .eq-bar {
+      width: 5px;
+      height: 6px;
+      border-radius: var(--rounded-full);
+      background: var(--primary-container);
+      transition: height var(--dur-micro) var(--ease-out);
+    }
+    .eq-bars.playing .eq-bar:nth-child(1) { animation: eqPulse 500ms infinite alternate; }
+    .eq-bars.playing .eq-bar:nth-child(2) { animation: eqPulse 420ms 120ms infinite alternate; }
+    .eq-bars.playing .eq-bar:nth-child(3) { animation: eqPulse 560ms 60ms infinite alternate; }
+    .eq-bars.playing .eq-bar:nth-child(4) { animation: eqPulse 460ms 180ms infinite alternate; }
+
+    /* Revision Memo Section */
+    .memo-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      margin-bottom: var(--space-md);
+    }
+    .memo-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(min(210px, 100%), 1fr));
+      gap: var(--space-sm);
+    }
+    .memo-chip {
+      background: var(--surface-container);
+      border-radius: var(--rounded);
+      padding: var(--space-sm) var(--space-md);
+      font-size: 0.9rem;
+    }
+    .memo-chip strong { color: var(--primary); display: block; }
+
+    /* Teacher Dashboard */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+    .kpi-card {
+      background: var(--surface-container-low);
+      border-radius: var(--rounded);
+      box-shadow: var(--shadow-blue);
+      padding: var(--space-lg);
+    }
+    .kpi-card:nth-child(2) { box-shadow: var(--shadow-gold); }
+    .kpi-card:nth-child(3) { box-shadow: var(--shadow-azure); }
+    .kpi-label {
+      font-size: var(--label-size);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--on-surface-variant);
+    }
+    .kpi-value {
+      font-family: var(--font-headline);
+      font-size: 2rem;
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.02em;
+      color: var(--primary);
+      margin: var(--space-xs) 0;
+      line-height: 1.1;
+    }
+    .kpi-caption {
+      font-size: 0.85rem;
+      color: var(--on-surface-variant);
+      margin: 0;
+    }
+
+    .toolbar-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: end;
+      justify-content: space-between;
+      gap: var(--space-md);
+    }
+    .toolbar-filters {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: end;
+      gap: var(--space-md);
+    }
+    .toolbar-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      border-radius: var(--rounded);
+    }
+    table.history-table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-variant-numeric: tabular-nums;
+    }
+    .history-table thead th {
+      background: var(--surface-container);
+      color: var(--on-surface-variant);
+      font-size: var(--label-size);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      padding: var(--space-md);
+      white-space: nowrap;
+    }
+    .history-table thead th:first-child { border-top-left-radius: var(--rounded); }
+    .history-table thead th:last-child { border-top-right-radius: var(--rounded); }
+    .history-table tbody tr {
+      transition: background-color var(--dur-micro) var(--ease-out);
+    }
+    .history-table tbody tr:nth-child(even) {
+      background: var(--surface-container);
+    }
+    .history-table tbody td {
+      padding: var(--space-md);
+      vertical-align: middle;
+    }
+    .history-table tbody tr.detail-row td {
+      background: var(--background);
+      padding: var(--space-lg);
+    }
+
+    .detail-list {
+      display: grid;
+      gap: var(--space-sm);
+    }
+    .detail-item {
+      background: var(--surface-container-low);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+      box-shadow: var(--shadow-blue);
+      display: grid;
+      gap: var(--space-xs);
+    }
+    .detail-item-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: var(--space-2xl) var(--space-lg);
+      display: grid;
+      justify-items: center;
+      gap: var(--space-md);
+    }
+    .empty-state p { max-width: 48ch; color: var(--on-surface-variant); margin: 0; }
+
+    .source-note {
+      font-size: 0.85rem;
+      color: var(--on-surface-variant);
+      text-align: center;
+      padding: var(--space-md) 0;
+    }
+
+    .hidden { display: none !important; }
+
+    /* Keyframes */
+    @keyframes popIn {
+      from { opacity: 0; transform: translateY(8px) scale(0.97); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    @keyframes gentleShake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-6px); }
+      75% { transform: translateX(6px); }
+    }
+    @keyframes starFly {
+      0% { opacity: 1; transform: translate(0, 0) scale(0.6) rotate(0deg); }
+      100% { opacity: 0; transform: translate(var(--tx, 40px), var(--ty, -120px)) scale(1.4) rotate(160deg); }
+    }
+    @keyframes eqPulse {
+      from { height: 6px; }
+      to { height: 22px; }
+    }
+
+    @media (max-width: 640px) {
+      .app-shell { padding: var(--space-md); }
+      .hero-panel { grid-template-columns: 1fr; padding: var(--space-lg); }
+      .form-grid { grid-template-columns: 1fr; }
+      .match-board { grid-template-columns: 1fr; }
+      .topbar { padding: var(--space-md); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Navigation Bar -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="eu-emblem" aria-hidden="true">
+          <svg width="34" height="34" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <g fill="var(--primary-container)">
+              <circle cx="18" cy="5" r="1.6"/>
+              <circle cx="24.5" cy="6.7" r="1.6"/>
+              <circle cx="29.3" cy="11.5" r="1.6"/>
+              <circle cx="31" cy="18" r="1.6"/>
+              <circle cx="29.3" cy="24.5" r="1.6"/>
+              <circle cx="24.5" cy="29.3" r="1.6"/>
+              <circle cx="18" cy="31" r="1.6"/>
+              <circle cx="11.5" cy="29.3" r="1.6"/>
+              <circle cx="6.7" cy="24.5" r="1.6"/>
+              <circle cx="5" cy="18" r="1.6"/>
+              <circle cx="6.7" cy="11.5" r="1.6"/>
+              <circle cx="11.5" cy="6.7" r="1.6"/>
+            </g>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <h1>Aventure Européenne</h1>
+          <p>Géographie, Histoire &amp; Symboles de l’U.E.</p>
+        </div>
+      </div>
+
+      <div class="topbar-controls">
+        <button type="button" id="sound-toggle-btn" class="btn btn-soft btn-sm" onclick="toggleSound()" aria-pressed="true">
+          <i data-lucide="volume-2" aria-hidden="true"></i>
+          <span id="sound-toggle-label">Sons activés</span>
+        </button>
+
+        <div class="segmented" role="group" aria-label="Changer d’espace">
+          <button type="button" id="nav-game-btn" class="seg-btn" aria-pressed="true" onclick="switchWorkspace('game')">
+            <i data-lucide="gamepad-2" aria-hidden="true"></i>
+            <span>Espace Jeu</span>
+          </button>
+          <button type="button" id="nav-teacher-btn" class="seg-btn" aria-pressed="false" onclick="switchWorkspace('teacher')">
+            <i data-lucide="clipboard-list" aria-hidden="true"></i>
+            <span>Espace Enseignant / Parent</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- ===================================================== -->
+    <!-- WORKSPACE 1: GAME SPACE (Login -> Hub -> Active Quiz) -->
+    <!-- ===================================================== -->
+    <main id="workspace-game">
+      <!-- 1A. Welcome / Login Gate -->
+      <section id="view-login" class="hero-panel" aria-labelledby="login-heading">
+        <div>
+          <span class="badge badge-gold">
+            <i data-lucide="sparkles" aria-hidden="true"></i>
+            27 États membres • 4 Épreuves
+          </span>
+          <h2 id="login-heading" class="display" style="margin-top: var(--space-md);">
+            Prêt à explorer l’<em>Union européenne</em> ?
+          </h2>
+          <p style="color: var(--on-surface-variant); max-width: 54ch; margin-bottom: var(--space-lg);">
+            Deviens ambassadeur de l’Europe ! Retrouve les capitales des 27 pays, voyage à travers les grandes dates depuis 1957, résous les devinettes sur les symboles et découvre les institutions européennes.
+          </p>
+
+          <form id="login-form" onsubmit="handleLoginSubmit(event)" novalidate>
+            <div class="form-grid">
+              <div class="field">
+                <label for="input-firstname">Prénom de l’élève *</label>
+                <input id="input-firstname" class="input-pill" type="text" autocomplete="given-name" placeholder="Ex. Léa" maxlength="40" required>
+              </div>
+              <div class="field">
+                <label for="input-lastname">Nom de famille *</label>
+                <input id="input-lastname" class="input-pill" type="text" autocomplete="family-name" placeholder="Ex. Dupont" maxlength="40" required>
+              </div>
+            </div>
+
+            <div id="login-error" class="inline-feedback error" role="alert">
+              <i data-lucide="alert-circle" aria-hidden="true"></i>
+              <span id="login-error-text">Merci d’indiquer ton prénom et ton nom avant de commencer.</span>
+            </div>
+
+            <div style="margin-top: var(--space-lg); display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-md);">
+              <button type="submit" class="btn btn-primary">
+                <i data-lucide="rocket" aria-hidden="true"></i>
+                <span>Commencer l’aventure</span>
+              </button>
+              <span class="badge badge-blue">
+                <i data-lucide="shield-check" aria-hidden="true"></i>
+                Score enregistré pour l’enseignant
+              </span>
+            </div>
+          </form>
+        </div>
+
+        <div class="flag-showcase">
+          <svg width="210" height="140" viewBox="0 0 210 140" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <rect width="210" height="140" rx="14" fill="var(--secondary)"/>
+            <g fill="var(--primary-container)" transform="translate(105, 70)">
+              <polygon points="0,-48 2.4,-41 9.5,-41 3.8,-36.8 6,-30 0,-34.2 -6,-30 -3.8,-36.8 -9.5,-41 -2.4,-41" transform="rotate(0)"/>
+              <polygon points="0,-48 2.4,-41 9.5,-41 3.8,-36.8 6,-30 0,-34.2 -6,-30 -3.8,-36.8 -9.5,-41 -2.4,-41" transform="rotate(30)"/>
+              <polygon points="0,-48 2.4,-41 9.5,-41 3.8,-36.8 6,-30 0,-34.2 -6,-30 -3.8,-36.8 -9.5,-41 -2.4,-41" transform="rotate(60)"/>
+              <polygon points="0,-48 2.4,-41 9.5,-41 3.8,-36.8 6,-30 0,-34.2 -6,-30 -3.8,-36.8 -9.5,-41 -2.4,-41" transform="rotate(90)"/>
+              <polygon points="0,-48 2.4,-41 9.5,-41 3.8,-36.8 6,-30 0,-34.2 -6,-30 -3.8,-36.8 -9.5,-41 -2.4,-41" transform="rotate(120)"/>
+              <polygon points="0,-48 2.4,-41 9.5,-41 3.8,-36.8 6,-30 0,-34.2 -6,-30 -3.8,-36.8 -9.5,-41 -2.4,-41" transform="rotate(150)"/>
+              <polygon points="0,-48 2.4,-41 9.5,-41 3.8,-36.8 6,-30 0,-34.2 -6,-30 -3.8,-36.8 -9.5,-41 -2.4,-41" transform="rotate(180)"/>
+              <polygon points="0,-48 2.4,-41 9.5,-41 3.8,-36.8 6,-30 0,-34.2 -6,-30 -3.8,-36.8 -9.5,-41 -2.4,-41" transform="rotate(210)"/>
+              <polygon points="0,-48 2.4,-41 9.5,-41 3.8,-36.8 6,-30 0,-34.2 -6,-30 -3.8,-36.8 -9.5,-41 -2.4,-41" transform="rotate(240)"/>
+              <polygon points="0,-48 2.4,-41 9.5,-41 3.8,-36.8 6,-30 0,-34.2 -6,-30 -3.8,-36.8 -9.5,-41 -2.4,-41" transform="rotate(270)"/>
+              <polygon points="0,-48 2.4,-41 9.5,-41 3.8,-36.8 6,-30 0,-34.2 -6,-30 -3.8,-36.8 -9.5,-41 -2.4,-41" transform="rotate(300)"/>
+              <polygon points="0,-48 2.4,-41 9.5,-41 3.8,-36.8 6,-30 0,-34.2 -6,-30 -3.8,-36.8 -9.5,-41 -2.4,-41" transform="rotate(330)"/>
+            </g>
+          </svg>
+          <p class="flag-caption">« L’unité dans la diversité » — 12 étoiles d’or en cercle</p>
+        </div>
+      </section>
+
+      <!-- 1B. Game Hub (Modules + Badges + Quick Memo) -->
+      <section id="view-hub" class="hidden" style="display: grid; gap: var(--space-xl);">
+        <!-- Player Banner -->
+        <div class="player-banner">
+          <div class="player-meta">
+            <div class="avatar-star" id="player-initials" aria-hidden="true">EU</div>
+            <div>
+              <span style="font-size: var(--label-size); text-transform: uppercase; letter-spacing: 0.08em; opacity: 0.85; font-weight: 700;">Explorateur connecté</span>
+              <h2 id="player-greeting" style="color: var(--on-primary); margin-top: 2px;">Bonjour !</h2>
+            </div>
+          </div>
+
+          <div class="player-stats">
+            <div class="stat-pill">
+              <i data-lucide="star" aria-hidden="true"></i>
+              <span id="hub-stars-count">0 étoiles</span>
+            </div>
+            <div class="stat-pill">
+              <i data-lucide="award" aria-hidden="true"></i>
+              <span id="hub-badges-count">0 / 6 badges</span>
+            </div>
+            <button type="button" class="btn btn-gold btn-sm" onclick="changePlayer()">
+              <i data-lucide="user-round-pen" aria-hidden="true"></i>
+              <span>Changer d’élève</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- 4 Modules Grid -->
+        <div>
+          <span class="label-kicker">Parcours progressif</span>
+          <h2 style="margin-bottom: var(--space-md);">Choisis ton épreuve</h2>
+          <div class="card-grid" id="modules-grid">
+            <!-- Module 1 -->
+            <article class="module-card">
+              <div>
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                  <div class="module-icon"><i data-lucide="map-pinned" aria-hidden="true"></i></div>
+                  <span class="badge badge-blue">Niveau 1 • Géographie</span>
+                </div>
+                <h3>Défi des Capitales</h3>
+                <p>Associe les pays de l’Union européenne à leur capitale en 2 manches rapides (10 paires tirées des 27 États).</p>
+              </div>
+              <div style="display: grid; gap: var(--space-sm);">
+                <div id="best-capitals" style="font-size: 0.85rem; font-weight: 700; color: var(--on-surface-variant);">Pas encore jouée</div>
+                <button type="button" class="btn btn-primary" onclick="startModule('capitals')">
+                  <i data-lucide="play" aria-hidden="true"></i>
+                  <span>Jouer (10 paires)</span>
+                </button>
+              </div>
+            </article>
+
+            <!-- Module 2 -->
+            <article class="module-card">
+              <div>
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                  <div class="module-icon"><i data-lucide="calendar-clock" aria-hidden="true"></i></div>
+                  <span class="badge badge-gold">Niveau 2 • Histoire</span>
+                </div>
+                <h3>Voyage dans le Temps</h3>
+                <p>De Robert Schuman en 1950 au Brexit en 2020 : retrouve les dates clés de la construction et des élargissements.</p>
+              </div>
+              <div style="display: grid; gap: var(--space-sm);">
+                <div id="best-dates" style="font-size: 0.85rem; font-weight: 700; color: var(--on-surface-variant);">Pas encore jouée</div>
+                <button type="button" class="btn btn-primary" onclick="startModule('dates')">
+                  <i data-lucide="play" aria-hidden="true"></i>
+                  <span>Jouer (8 questions)</span>
+                </button>
+              </div>
+            </article>
+
+            <!-- Module 3 -->
+            <article class="module-card">
+              <div>
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                  <div class="module-icon"><i data-lucide="music" aria-hidden="true"></i></div>
+                  <span class="badge badge-blue">Niveau 3 • Symboles</span>
+                </div>
+                <h3>Devinettes des Symboles</h3>
+                <p>Drapeau aux 12 étoiles, Ode à la joie, devise, euro et journée de l’Europe : résous les 8 devinettes !</p>
+              </div>
+              <div style="display: grid; gap: var(--space-sm);">
+                <div id="best-symbols" style="font-size: 0.85rem; font-weight: 700; color: var(--on-surface-variant);">Pas encore jouée</div>
+                <button type="button" class="btn btn-primary" onclick="startModule('symbols')">
+                  <i data-lucide="play" aria-hidden="true"></i>
+                  <span>Jouer (8 devinettes)</span>
+                </button>
+              </div>
+            </article>
+
+            <!-- Module 4 -->
+            <article class="module-card">
+              <div>
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                  <div class="module-icon"><i data-lucide="landmark" aria-hidden="true"></i></div>
+                  <span class="badge badge-gold">Niveau 4 • Citoyenneté</span>
+                </div>
+                <h3>Mission Institutions</h3>
+                <p>Parlement, Commission, Cour de justice, BCE… Découvre où elles siègent et quel est leur rôle exact.</p>
+              </div>
+              <div style="display: grid; gap: var(--space-sm);">
+                <div id="best-institutions" style="font-size: 0.85rem; font-weight: 700; color: var(--on-surface-variant);">Pas encore jouée</div>
+                <button type="button" class="btn btn-primary" onclick="startModule('institutions')">
+                  <i data-lucide="play" aria-hidden="true"></i>
+                  <span>Jouer (7 missions)</span>
+                </button>
+              </div>
+            </article>
+          </div>
+        </div>
+
+        <!-- Badges de réussite -->
+        <section class="card tint-gold" aria-labelledby="badges-heading">
+          <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--space-md); margin-bottom: var(--space-md);">
+            <div>
+              <span class="label-kicker">Récompenses</span>
+              <h2 id="badges-heading">Tes badges européens</h2>
+            </div>
+            <span class="badge badge-gold" id="badges-progress-pill">0 sur 6 débloqués</span>
+          </div>
+          <div class="badges-shelf" id="badges-shelf"></div>
+        </section>
+
+        <!-- Mémo Carte Mentale (Révision rapide) -->
+        <section class="card" aria-labelledby="memo-heading">
+          <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--space-md);">
+            <div>
+              <span class="label-kicker">Avant de jouer ou pour réviser</span>
+              <h2 id="memo-heading">Mémo Carte Mentale de l’U.E.</h2>
+            </div>
+            <button type="button" id="toggle-memo-btn" class="btn btn-soft" onclick="toggleMemo()" aria-expanded="false">
+              <i data-lucide="book-open" aria-hidden="true"></i>
+              <span id="toggle-memo-text">Ouvrir les fiches de révision</span>
+            </button>
+          </div>
+
+          <div id="memo-content" class="hidden" style="margin-top: var(--space-lg);">
+            <div class="memo-tabs" role="tablist" aria-label="Fiches de révision">
+              <button type="button" class="btn btn-primary btn-sm" onclick="showMemoTab('capitals', this)">27 Capitales</button>
+              <button type="button" class="btn btn-soft btn-sm" onclick="showMemoTab('dates', this)">Dates &amp; Élargissements</button>
+              <button type="button" class="btn btn-soft btn-sm" onclick="showMemoTab('symbols', this)">Symboles &amp; Hymne</button>
+              <button type="button" class="btn btn-soft btn-sm" onclick="showMemoTab('institutions', this)">Institutions</button>
+            </div>
+            <div id="memo-tab-body"></div>
+          </div>
+        </section>
+      </section>
+
+      <!-- 1C. Active Game Arena -->
+      <section id="view-arena" class="arena-card hidden" aria-live="polite">
+        <div class="arena-header">
+          <div>
+            <span id="arena-kicker" class="badge badge-blue">Épreuve</span>
+            <h2 id="arena-title" style="margin-top: var(--space-xs);">Titre de l’épreuve</h2>
+          </div>
+
+          <div style="display: flex; align-items: center; gap: var(--space-md); flex-wrap: wrap;">
+            <span id="arena-score-pill" class="badge badge-gold">Score : 0</span>
+            <button type="button" class="btn btn-soft btn-sm" onclick="exitArenaToHub()">
+              <i data-lucide="arrow-left" aria-hidden="true"></i>
+              <span>Retour aux épreuves</span>
+            </button>
+          </div>
+        </div>
+
+        <div>
+          <div style="display: flex; justify-content: space-between; font-size: 0.85rem; font-weight: 700; color: var(--on-surface-variant); margin-bottom: var(--space-xs);">
+            <span id="arena-step-label">Question 1 / 8</span>
+            <span id="arena-progress-pct">0 %</span>
+          </div>
+          <div class="progress-track">
+            <div id="arena-progress-fill" class="progress-fill"></div>
+          </div>
+        </div>
+
+        <!-- Quiz Body (for Dates, Symbols, Institutions) -->
+        <div id="quiz-body" class="hidden" style="display: grid; gap: var(--space-lg);">
+          <div class="question-box">
+            <span id="question-tag" class="label-kicker">Question</span>
+            <p id="question-prompt" class="question-prompt"></p>
+            <!-- Optional Hymn Mini-Player when Ode à la joie appears -->
+            <div id="question-hymn-box" class="hymn-player hidden" style="margin-top: var(--space-md);">
+              <div style="display: flex; align-items: center; gap: var(--space-md);">
+                <div class="eq-bars" id="quiz-eq-bars" aria-hidden="true">
+                  <span class="eq-bar"></span>
+                  <span class="eq-bar"></span>
+                  <span class="eq-bar"></span>
+                  <span class="eq-bar"></span>
+                </div>
+                <div>
+                  <strong style="display: block;">Extrait musical (indice)</strong>
+                  <span style="font-size: 0.85rem; opacity: 0.9;">Écoute ces notes célèbres composées en 1823</span>
+                </div>
+              </div>
+              <button type="button" class="btn btn-gold btn-sm" onclick="playOdeToJoy('quiz-eq-bars')">
+                <i data-lucide="music" aria-hidden="true"></i>
+                <span>Écouter l’extrait</span>
+              </button>
+            </div>
+          </div>
+
+          <div id="options-grid" class="options-grid"></div>
+        </div>
+
+        <!-- Matching Body (for Capitals) -->
+        <div id="match-body" class="hidden" style="display: grid; gap: var(--space-lg);">
+          <div class="question-box">
+            <span class="label-kicker" id="match-round-label">Manche 1 sur 2</span>
+            <p class="question-prompt">Clique sur un pays, puis sur sa capitale !</p>
+          </div>
+          <div class="match-board">
+            <div class="match-col">
+              <div class="match-col-title">Pays de l’U.E.</div>
+              <div id="match-countries" style="display: grid; gap: var(--space-sm);"></div>
+            </div>
+            <div class="match-col">
+              <div class="match-col-title">Capitales</div>
+              <div id="match-capitals" style="display: grid; gap: var(--space-sm);"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Inline Feedback Banner -->
+        <div id="answer-feedback" class="answer-feedback" role="status">
+          <div>
+            <strong id="feedback-title" style="font-size: 1.05rem;">Bravo !</strong>
+            <p id="feedback-explanation"></p>
+          </div>
+          <button type="button" id="next-step-btn" class="btn btn-primary" onclick="advanceArena()">
+            <span>Continuer</span>
+            <i data-lucide="arrow-right" aria-hidden="true"></i>
+          </button>
+        </div>
+      </section>
+
+      <!-- 1D. End of Module Summary -->
+      <section id="view-summary" class="arena-card hidden" aria-labelledby="summary-heading">
+        <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--space-md);">
+          <div>
+            <span class="badge badge-gold" id="summary-badge">Épreuve terminée</span>
+            <h2 id="summary-heading" class="display" style="margin-top: var(--space-sm);">Bravo !</h2>
+          </div>
+          <div class="kpi-card" style="text-align: center; min-width: 180px;">
+            <div class="kpi-label">Ton score</div>
+            <div class="kpi-value" id="summary-score-value">0 / 10</div>
+            <p class="kpi-caption" id="summary-pct-caption">0 % de réussite</p>
+          </div>
+        </div>
+
+        <div id="summary-new-badges" class="hidden" style="background: var(--gold-soft); border-radius: var(--rounded); padding: var(--space-md) var(--space-lg);">
+          <strong style="display: flex; align-items: center; gap: var(--space-sm);">
+            <i data-lucide="trophy" aria-hidden="true"></i>
+            <span>Nouveau(x) badge(s) débloqué(s) !</span>
+          </strong>
+          <div id="summary-new-badges-list" style="display: flex; flex-wrap: wrap; gap: var(--space-sm); margin-top: var(--space-sm);"></div>
+        </div>
+
+        <div>
+          <h3 style="margin: 0 0 var(--space-sm) 0;">Détail de tes réponses</h3>
+          <div id="summary-details-list" class="detail-list"></div>
+        </div>
+
+        <div style="display: flex; flex-wrap: wrap; gap: var(--space-md);">
+          <button type="button" class="btn btn-primary" id="summary-replay-btn" onclick="replayLastModule()">
+            <i data-lucide="rotate-ccw" aria-hidden="true"></i>
+            <span>Rejouer cette épreuve</span>
+          </button>
+          <button type="button" class="btn btn-gold" onclick="exitArenaToHub()">
+            <i data-lucide="layout-grid" aria-hidden="true"></i>
+            <span>Autres épreuves</span>
+          </button>
+          <button type="button" class="btn btn-soft" onclick="switchWorkspace('teacher')">
+            <i data-lucide="clipboard-list" aria-hidden="true"></i>
+            <span>Voir le tableau Enseignant</span>
+          </button>
+        </div>
+      </section>
+    </main>
+
+    <!-- ===================================================== -->
+    <!-- WORKSPACE 2: TEACHER / PARENT TRACKING DASHBOARD      -->
+    <!-- ===================================================== -->
+    <section id="workspace-teacher" class="hidden" style="display: grid; gap: var(--space-lg);" aria-labelledby="teacher-heading">
+      <div class="card">
+        <span class="label-kicker">Suivi pédagogique &amp; Historique local</span>
+        <h2 id="teacher-heading" class="display" style="margin-bottom: var(--space-xs);">
+          Espace <em>Enseignant / Parent</em>
+        </h2>
+        <p style="color: var(--on-surface-variant); margin: 0;">
+          Consulte l’historique complet des parties jouées, les scores par module et le détail question par question pour accompagner chaque enfant. Les résultats sont sauvegardés localement entre les sessions.
+        </p>
+      </div>
+
+      <!-- KPI Summary Cards -->
+      <div class="kpi-grid">
+        <article class="kpi-card">
+          <div class="kpi-label">Parties jouées</div>
+          <div class="kpi-value" id="kpi-sessions">0</div>
+          <p class="kpi-caption">Sessions enregistrées</p>
+        </article>
+        <article class="kpi-card">
+          <div class="kpi-label">Élèves participants</div>
+          <div class="kpi-value" id="kpi-students">0</div>
+          <p class="kpi-caption">Prénoms / noms distincts</p>
+        </article>
+        <article class="kpi-card">
+          <div class="kpi-label">Réussite moyenne</div>
+          <div class="kpi-value" id="kpi-avg">0 %</div>
+          <p class="kpi-caption">Sur l’ensemble des parties</p>
+        </article>
+        <article class="kpi-card">
+          <div class="kpi-label">Meilleur score</div>
+          <div class="kpi-value" id="kpi-best">—</div>
+          <p class="kpi-caption" id="kpi-best-caption">Aucune session encore</p>
+        </article>
+      </div>
+
+      <!-- Filters & History Table -->
+      <div class="card" style="display: grid; gap: var(--space-lg);">
+        <div class="toolbar-row">
+          <div class="toolbar-filters">
+            <div class="field">
+              <label for="filter-student">Filtrer par élève</label>
+              <select id="filter-student" class="select-pill" onchange="renderTeacherDashboard()">
+                <option value="all">Tous les élèves</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="filter-module">Filtrer par épreuve</label>
+              <select id="filter-module" class="select-pill" onchange="renderTeacherDashboard()">
+                <option value="all">Toutes les épreuves</option>
+                <option value="capitals">Défi des Capitales</option>
+                <option value="dates">Voyage dans le Temps</option>
+                <option value="symbols">Devinettes des Symboles</option>
+                <option value="institutions">Mission Institutions</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="toolbar-actions">
+            <button type="button" class="btn btn-soft btn-sm" onclick="exportHistoryCsv()">
+              <i data-lucide="download" aria-hidden="true"></i>
+              <span>Exporter CSV</span>
+            </button>
+            <button type="button" id="clear-history-btn" class="btn btn-danger-soft btn-sm" onclick="clearHistory(this)">
+              <i data-lucide="trash-2" aria-hidden="true"></i>
+              <span>Effacer l’historique</span>
+            </button>
+          </div>
+        </div>
+
+        <div id="teacher-empty" class="empty-state">
+          <div class="module-icon" style="width: 64px; height: 64px;">
+            <i data-lucide="inbox" aria-hidden="true"></i>
+          </div>
+          <h3 style="margin: 0;">Aucune partie enregistrée pour le moment</h3>
+          <p>Dès qu’un enfant entre son nom et termine une épreuve dans l’Espace Jeu, sa session, son score et le détail de ses réponses apparaîtront ici.</p>
+          <button type="button" class="btn btn-primary" onclick="switchWorkspace('game')">
+            <i data-lucide="gamepad-2" aria-hidden="true"></i>
+            <span>Aller à l’Espace Jeu</span>
+          </button>
+        </div>
+
+        <div id="teacher-table-wrap" class="table-wrap hidden">
+          <table class="history-table">
+            <thead>
+              <tr>
+                <th>Élève</th>
+                <th>Date &amp; Heure</th>
+                <th>Épreuve</th>
+                <th>Score</th>
+                <th>Réussite</th>
+                <th>Réponses</th>
+              </tr>
+            </thead>
+            <tbody id="teacher-history-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <footer class="source-note">
+      Contenu pédagogique fondé sur les fiches de géographie « L’Union européenne » (27 États membres et capitales, frise des élargissements 1957–2020, symboles et institutions européennes).
+    </footer>
+  </div>
+
+  <!-- Confetti / Star Burst Overlay -->
+  <div id="confetti-layer" class="confetti-burst" aria-hidden="true"></div>
+
+  <api-shim></api-shim>
+
+  <script>
+    // =========================================================================
+    // 1. GROUNDED EDUCATIONAL DATA (100% from provided EU Geography sources)
+    // =========================================================================
+    const EU_CAPITALS = [
+      { country: `Belgique`, capital: `Bruxelles`, note: `Membre fondateur (1957) ; accueille la Commission et le Conseil de l’UE.` },
+      { country: `Allemagne`, capital: `Berlin`, note: `Membre fondateur (1957) ; la Banque centrale européenne y siège.` },
+      { country: `France`, capital: `Paris`, note: `Membre fondateur (1957) ; le Parlement européen siège en France.` },
+      { country: `Italie`, capital: `Rome`, note: `Membre fondateur (1957) ; le traité de Rome y a été signé.` },
+      { country: `Grand-Duché du Luxembourg`, capital: `Luxembourg`, note: `Membre fondateur (1957) ; accueille la Cour de justice et la Cour des comptes.` },
+      { country: `Pays-Bas`, capital: `Amsterdam`, note: `L’un des 6 pays fondateurs de l’Union européenne en 1957.` },
+      { country: `Danemark`, capital: `Copenhague`, note: `A rejoint l’Union européenne en 1973.` },
+      { country: `Irlande`, capital: `Dublin`, note: `A rejoint l’Union européenne en 1973.` },
+      { country: `Grèce`, capital: `Athènes`, note: `A rejoint l’Union européenne en 1981.` },
+      { country: `Espagne`, capital: `Madrid`, note: `A rejoint l’Union européenne en 1986.` },
+      { country: `Portugal`, capital: `Lisbonne`, note: `A rejoint l’Union européenne en 1986.` },
+      { country: `Suède`, capital: `Stockholm`, note: `A rejoint l’Union européenne en 1995.` },
+      { country: `Finlande`, capital: `Helsinki`, note: `A rejoint l’Union européenne en 1995.` },
+      { country: `Autriche`, capital: `Vienne`, note: `A rejoint l’Union européenne en 1995.` },
+      { country: `Pologne`, capital: `Varsovie`, note: `A rejoint l’Union européenne lors du grand élargissement de 2004.` },
+      { country: `République Tchèque`, capital: `Prague`, note: `A rejoint l’Union européenne en 2004.` },
+      { country: `Hongrie`, capital: `Budapest`, note: `A rejoint l’Union européenne en 2004.` },
+      { country: `Slovaquie`, capital: `Bratislava`, note: `A rejoint l’Union européenne en 2004.` },
+      { country: `Slovénie`, capital: `Ljubljana`, note: `A rejoint l’Union européenne en 2004.` },
+      { country: `Estonie`, capital: `Tallinn`, note: `A rejoint l’Union européenne en 2004.` },
+      { country: `Lettonie`, capital: `Riga`, note: `A rejoint l’Union européenne en 2004.` },
+      { country: `Lituanie`, capital: `Vilnius`, note: `A rejoint l’Union européenne en 2004.` },
+      { country: `Malte`, capital: `La Valette`, note: `A rejoint l’Union européenne en 2004.` },
+      { country: `Chypre`, capital: `Nicosie`, note: `A rejoint l’Union européenne en 2004.` },
+      { country: `Roumanie`, capital: `Bucarest`, note: `A rejoint l’Union européenne en 2007.` },
+      { country: `Bulgarie`, capital: `Sofia`, note: `A rejoint l’Union européenne en 2007.` },
+      { country: `Croatie`, capital: `Zagreb`, note: `Fait partie des 27 États membres actuels de l’Union européenne.` }
+    ];
+
+    const DATES_QUESTIONS = [
+      {
+        tag: `Origines • 1950`,
+        prompt: `Qui a prononcé le discours du 9 mai 1950 appelant les pays d’Europe à créer un marché commun ?`,
+        options: [`Robert Schuman`, `Ludwig van Beethoven`, `Friedrich Schiller`, `Jean Monnet`],
+        answer: `Robert Schuman`,
+        explanation: `Le 9 mai 1950, le ministre des Affaires étrangères français Robert Schuman a prononcé ce discours historique pour reconstruire l’Europe dans la paix.`
+      },
+      {
+        tag: `Fondation • 1957`,
+        prompt: `Combien de pays ont signé le traité de Rome en 1957 pour créer la C.E.E. ?`,
+        options: [`6 pays`, `12 pays`, `20 pays`, `27 pays`],
+        answer: `6 pays`,
+        explanation: `En 1957, 6 pays fondent la C.E.E. : l’Allemagne, la Belgique, la France, l’Italie, le Grand-Duché du Luxembourg et les Pays-Bas.`
+      },
+      {
+        tag: `Élargissement • 1973`,
+        prompt: `Quels pays ont rejoint l’Union européenne ensemble en 1973 ?`,
+        options: [
+          `Le Danemark, le Royaume-Uni et l’Irlande`,
+          `L’Espagne et le Portugal`,
+          `La Suède, la Finlande et l’Autriche`,
+          `La Roumanie et la Bulgarie`
+        ],
+        answer: `Le Danemark, le Royaume-Uni et l’Irlande`,
+        explanation: `En 1973, le Danemark, le Royaume-Uni et l’Irlande ont été les premiers nouveaux pays à rejoindre les 6 fondateurs.`
+      },
+      {
+        tag: `Méditerranée • 1981 & 1986`,
+        prompt: `En quelle année l’Espagne et le Portugal ont-ils rejoint l’Union européenne ?`,
+        options: [`1986`, `1981`, `1995`, `2004`],
+        answer: `1986`,
+        explanation: `La Grèce est entrée en 1981, puis le Portugal et l’Espagne ont rejoint l’Europe en 1986.`
+      },
+      {
+        tag: `Naissance de l’U.E. • 1992`,
+        prompt: `En 1992, la C.E.E. change de nom pour devenir « Union européenne ». Combien de pays membres compte-t-elle alors ?`,
+        options: [`12 membres`, `6 membres`, `15 membres`, `27 membres`],
+        answer: `12 membres`,
+        explanation: `En 1992, la C.E.E. compte 12 membres et prend le nom d’Union européenne (U.E.).`
+      },
+      {
+        tag: `Libre circulation • 1993`,
+        prompt: `Que s’est-il passé en 1993 comme cinquième étape de la construction européenne ?`,
+        options: [
+          `La suppression des frontières intérieures`,
+          `L’apparition de l’euro en pièces`,
+          `L’entrée de 10 nouveaux pays`,
+          `La signature du traité de Rome`
+        ],
+        answer: `La suppression des frontières intérieures`,
+        explanation: `En 1993, les frontières sont supprimées : les marchandises circulent librement et les citoyens peuvent voyager, étudier et travailler dans toute l’U.E.`
+      },
+      {
+        tag: `Grand élargissement • 2004`,
+        prompt: `Combien de pays (dont la Pologne, Malte et l’Estonie) ont rejoint l’U.E. en 2004 ?`,
+        options: [`10 pays`, `2 pays`, `3 pays`, `6 pays`],
+        answer: `10 pays`,
+        explanation: `En 2004, 10 pays rejoignent l’U.E. : Estonie, Lettonie, Lituanie, Pologne, République Tchèque, Slovaquie, Hongrie, Slovénie, Malte et Chypre.`
+      },
+      {
+        tag: `Monnaie & Histoire récente • 2002 / 2020`,
+        prompt: `Quel événement majeur a eu lieu en 2020 concernant les membres de l’Union européenne ?`,
+        options: [
+          `Suite au Brexit, le Royaume-Uni a quitté l’U.E.`,
+          `La Roumanie et la Bulgarie sont entrées dans l’U.E.`,
+          `L’euro a été mis en circulation le 1er janvier`,
+          `La Suède, la Finlande et l’Autriche ont rejoint l’U.E.`
+        ],
+        answer: `Suite au Brexit, le Royaume-Uni a quitté l’U.E.`,
+        explanation: `En 2020, suite au Brexit, le Royaume-Uni a quitté l’Union européenne, qui compte aujourd’hui 27 États membres.`
+      }
+    ];
+
+    const SYMBOLS_QUESTIONS = [
+      {
+        tag: `Devinette 1 • Monnaie`,
+        prompt: `Je suis inspiré de la lettre grecque epsilon (ε) et utilisé dans 20 pays depuis le 1er janvier 2002. Qui suis-je ?`,
+        options: [`L’Euro`, `Le Franc`, `La Devise`, `Le Drapeau`],
+        answer: `L’Euro`,
+        explanation: `L’Euro est la monnaie unique (ou presque : 20 pays forment la Zone Euro), mise en circulation le 1er janvier 2002 à minuit.`
+      },
+      {
+        tag: `Devinette 2 • Drapeau`,
+        prompt: `Sur le drapeau européen bleu, que symbolise le cercle formé par les 12 étoiles jaunes ?`,
+        options: [
+          `L’union, la solidarité et l’égalité des pays`,
+          `Les 12 mois de l’année scolaire`,
+          `Le nombre exact de pays actuels`,
+          `Les 12 fleuves d’Europe`
+        ],
+        answer: `L’union, la solidarité et l’égalité des pays`,
+        explanation: `Le cercle représente l’union, la solidarité et l’égalité des pays de l’U.E. Les 12 étoiles représentent la perfection et la plénitude.`
+      },
+      {
+        tag: `Devinette 3 • Nombre d’étoiles`,
+        prompt: `Pourquoi y a-t-il toujours 12 étoiles sur le drapeau européen depuis le 26 mai 1986 ?`,
+        options: [
+          `Parce que 12 représente la perfection et la plénitude`,
+          `Parce qu’il y a 12 pays dans l’Union européenne`,
+          `Parce que Robert Schuman avait 12 ans`,
+          `Parce que le drapeau change chaque année`
+        ],
+        answer: `Parce que 12 représente la perfection et la plénitude`,
+        explanation: `Le nombre d’étoiles est fixe (12) depuis le 26 mai 1986 : il ne dépend pas du nombre d’États membres.`
+      },
+      {
+        tag: `Devinette 4 • Hymne`,
+        prompt: `Je suis l’hymne européen, extrait de la IXe symphonie composée par Ludwig van Beethoven en 1823. Qui suis-je ?`,
+        options: [`« Ode à la joie »`, `« L’unité dans la diversité »`, `« La Marche de Rome »`, `« Le Chant de Schuman »`],
+        answer: `« Ode à la joie »`,
+        explanation: `L’hymne européen s’intitule « Ode à la joie ». Beethoven a mis en musique un poème écrit par Schiller au XVIIIe siècle.`,
+        hasHymn: true
+      },
+      {
+        tag: `Devinette 5 • Devise`,
+        prompt: `Apparue en 2000, quelle est la devise officielle de l’Union européenne ?`,
+        options: [
+          `« L’unité dans la diversité »`,
+          `« Tous pour un, un pour tous »`,
+          `« Paix et frontières ouvertes »`,
+          `« Douze étoiles pour l’Europe »`
+        ],
+        answer: `« L’unité dans la diversité »`,
+        explanation: `« L’unité dans la diversité » signifie que les 27 pays sont unis politiquement et économiquement tout en gardant leurs cultures et traditions.`
+      },
+      {
+        tag: `Devinette 6 • Journée spéciale`,
+        prompt: `Quel jour célèbre-t-on la Journée de l’Europe, qui évoque la paix, la liberté et la solidarité ?`,
+        options: [`Le 9 mai`, `Le 1er janvier`, `Le 26 mai`, `Le 14 juillet`],
+        answer: `Le 9 mai`,
+        explanation: `La Journée de l’Europe a lieu le 9 mai, en souvenir du discours fondateur de Robert Schuman du 9 mai 1950.`
+      },
+      {
+        tag: `Devinette 7 • Zone Euro`,
+        prompt: `En Belgique, quelle ancienne monnaie l’euro a-t-il remplacée à partir du 1er janvier 2002 ?`,
+        options: [`Le franc`, `La livre`, `La couronne`, `Le florin`],
+        answer: `Le franc`,
+        explanation: `En Belgique, l’euro a remplacé le franc le 1er janvier 2002. Aujourd’hui, 20 pays utilisent l’euro (Zone Euro).`
+      },
+      {
+        tag: `Devinette 8 • Poème`,
+        prompt: `Quel auteur du XVIIIe siècle a écrit le poème « Ode à la joie » repris dans l’hymne européen ?`,
+        options: [`Friedrich Schiller`, `Robert Schuman`, `Victor Hugo`, `Ludwig van Beethoven`],
+        answer: `Friedrich Schiller`,
+        explanation: `Ludwig van Beethoven a composé la musique de la IXe symphonie en 1823 sur le poème « Ode à la joie » de Schiller.`
+      }
+    ];
+
+    const INSTITUTIONS_QUESTIONS = [
+      {
+        tag: `Institution 1 • Siège en France`,
+        prompt: `Quelle institution européenne siège en France, vote le budget de l’U.E. et compte 751 députés élus ?`,
+        options: [
+          `Le Parlement européen`,
+          `La Commission européenne`,
+          `La Cour des comptes`,
+          `La Banque centrale européenne`
+        ],
+        answer: `Le Parlement européen`,
+        explanation: `Le Parlement européen siège en France : il donne son avis sur les propositions de la Commission européenne et vote le budget.`
+      },
+      {
+        tag: `Institution 2 • Proposer les lois`,
+        prompt: `Quelle institution basée en Belgique propose et applique les lois européennes ?`,
+        options: [
+          `La Commission européenne`,
+          `La Cour de justice`,
+          `Le Conseil européen`,
+          `La Banque centrale européenne`
+        ],
+        answer: `La Commission européenne`,
+        explanation: `La Commission européenne siège en Belgique : son rôle est de proposer les lois et de veiller à leur application.`
+      },
+      {
+        tag: `Institution 3 • Voter les lois`,
+        prompt: `Quelle institution, également basée en Belgique, vote les lois européennes ?`,
+        options: [
+          `Le Conseil de l’Union européenne`,
+          `La Cour des comptes`,
+          `La Banque centrale européenne`,
+          `La Cour de justice`
+        ],
+        answer: `Le Conseil de l’Union européenne`,
+        explanation: `Le Conseil de l’Union européenne siège en Belgique et vote les lois de l’Union européenne.`
+      },
+      {
+        tag: `Institution 4 • Faire respecter les lois`,
+        prompt: `Au Luxembourg, quelle institution s’assure de faire respecter les lois européennes ?`,
+        options: [
+          `La Cour de justice`,
+          `Le Parlement européen`,
+          `La Commission européenne`,
+          `Le Conseil européen`
+        ],
+        answer: `La Cour de justice`,
+        explanation: `La Cour de justice siège au Luxembourg et veille à ce que les lois européennes soient respectées dans tous les pays.`
+      },
+      {
+        tag: `Institution 5 • Vérifier l’argent`,
+        prompt: `Également au Luxembourg, qui vérifie que l’argent de l’Union européenne est utilisé correctement ?`,
+        options: [
+          `La Cour des comptes`,
+          `La Banque centrale européenne`,
+          `Le Conseil de l’Union européenne`,
+          `Le Parlement européen`
+        ],
+        answer: `La Cour des comptes`,
+        explanation: `La Cour des comptes (27 membres nommés pour 6 ans) siège au Luxembourg et contrôle la bonne utilisation de l’argent de l’U.E.`
+      },
+      {
+        tag: `Institution 6 • Gérer l’euro`,
+        prompt: `Où siège la Banque centrale européenne, responsable de la politique monétaire et de la gestion de l’euro ?`,
+        options: [`En Allemagne`, `En France`, `Au Luxembourg`, `En Belgique`],
+        answer: `En Allemagne`,
+        explanation: `La Banque centrale européenne siège en Allemagne : elle gère la valeur, les prix et la politique monétaire de l’euro.`
+      },
+      {
+        tag: `Institution 7 • Chacun son tour`,
+        prompt: `Quel conseil réunit les chefs d’État ou de gouvernement au moins 2 fois par an dans un pays différent tous les 6 mois ?`,
+        options: [
+          `Le Conseil européen`,
+          `La Commission européenne`,
+          `La Cour des comptes`,
+          `Le Parlement européen`
+        ],
+        answer: `Le Conseil européen`,
+        explanation: `Le Conseil européen fixe les grandes orientations politiques de l’U.E. ; sa présidence change de pays tous les 6 mois (« chacun son tour »).`
+      }
+    ];
+
+    const MODULE_META = {
+      capitals: { title: `Défi des Capitales`, kicker: `Niveau 1 • Géographie` },
+      dates: { title: `Voyage dans le Temps`, kicker: `Niveau 2 • Histoire` },
+      symbols: { title: `Devinettes des Symboles`, kicker: `Niveau 3 • Symboles` },
+      institutions: { title: `Mission Institutions`, kicker: `Niveau 4 • Citoyenneté` }
+    };
+
+    const BADGES_CATALOG = [
+      { id: `first_step`, name: `Explorateur Débutant`, desc: `Terminer 1 épreuve`, icon: `compass` },
+      { id: `capitals_ace`, name: `As des Capitales`, desc: `≥ 80 % aux Capitales`, icon: `map-pin` },
+      { id: `time_keeper`, name: `Gardien de l’Histoire`, desc: `≥ 80 % aux Dates clés`, icon: `hourglass` },
+      { id: `symbol_hero`, name: `Ambassadeur`, desc: `≥ 80 % aux Symboles`, icon: `star` },
+      { id: `inst_expert`, name: `Expert Citoyen`, desc: `≥ 80 % aux Institutions`, icon: `landmark` },
+      { id: `gold_star`, name: `Étoile d’Or U.E.`, desc: `Obtenir 100 % à une épreuve`, icon: `trophy` }
+    ];
+
+    // =========================================================================
+    // 2. APPLICATION STATE & PERSISTENCE (notebookAppApi)
+    // =========================================================================
+    const appState = {
+      currentPlayer: { firstName: '', lastName: '' },
+      soundEnabled: true,
+      sessions: []
+    };
+
+    let activeWorkspace = 'game';
+    let expandedSessionId = null;
+    let audioCtx = null;
+    let eqTimer = null;
+
+    // Active Arena Runtime State
+    const arena = {
+      moduleId: null,
+      questions: [],
+      index: 0,
+      score: 0,
+      details: [],
+      answeredCurrent: false,
+      // For Capitals matching game
+      matchRounds: [],
+      matchRoundIndex: 0,
+      selectedCountry: null,
+      selectedCapital: null,
+      matchedCountries: new Set(),
+      firstAttemptRecorded: new Set()
+    };
+
+    // Safe Persistence Load
+    async function loadAppState() {
+      try {
+        if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === 'function') {
+          const saved = await window.notebookAppApi.getAppState();
+          if (saved && typeof saved === 'object') {
+            if (saved.currentPlayer && typeof saved.currentPlayer === 'object') {
+              appState.currentPlayer.firstName = String(saved.currentPlayer.firstName || '');
+              appState.currentPlayer.lastName = String(saved.currentPlayer.lastName || '');
+            }
+            if (typeof saved.soundEnabled === 'boolean') {
+              appState.soundEnabled = saved.soundEnabled;
+            }
+            if (Array.isArray(saved.sessions)) {
+              appState.sessions = saved.sessions;
+            }
+          }
+        }
+      } catch (err) {
+        console.warn('State restore skipped:', err);
+      }
+    }
+
+    async function persistAppState() {
+      try {
+        if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === 'function') {
+          await window.notebookAppApi.setAppState({
+            currentPlayer: appState.currentPlayer,
+            soundEnabled: appState.soundEnabled,
+            sessions: appState.sessions.slice(0, 120)
+          });
+        }
+      } catch (err) {
+        console.warn('State save error:', err);
+      }
+    }
+
+    // =========================================================================
+    // 3. SOUND SYNTHESIS & VISUAL EFFECTS (Web Audio API + Star Confetti)
+    // =========================================================================
+    function getAudioCtx() {
+      if (!audioCtx) {
+        const AudioCtor = window.AudioContext || window.webkitAudioContext;
+        if (AudioCtor) audioCtx = new AudioCtor();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume().catch(function() {});
+      }
+      return audioCtx;
+    }
+
+    function playTone(freq, startOffset, duration, type, gainVal) {
+      if (!appState.soundEnabled) return;
+      const ctx = getAudioCtx();
+      if (!ctx) return;
+      const now = ctx.currentTime + startOffset;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = type || 'sine';
+      osc.frequency.setValueAtTime(freq, now);
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.exponentialRampToValueAtTime(gainVal || 0.12, now + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + duration + 0.02);
+    }
+
+    function playSuccessChime() {
+      playTone(523.25, 0, 0.14, 'triangle', 0.13);
+      playTone(659.25, 0.08, 0.18, 'triangle', 0.13);
+      playTone(783.99, 0.16, 0.25, 'triangle', 0.12);
+    }
+
+    function playWrongTone() {
+      playTone(280, 0, 0.14, 'sine', 0.09);
+      playTone(220, 0.1, 0.2, 'sine', 0.08);
+    }
+
+    function playFanfare() {
+      playTone(523.25, 0, 0.15, 'triangle', 0.14);
+      playTone(659.25, 0.11, 0.15, 'triangle', 0.14);
+      playTone(783.99, 0.22, 0.15, 'triangle', 0.14);
+      playTone(1046.5, 0.34, 0.42, 'triangle', 0.15);
+    }
+
+    function playOdeToJoy(eqElementId) {
+      const ctx = getAudioCtx();
+      const notes = [
+        [329.63, 0.00, 0.28], [329.63, 0.30, 0.28], [349.23, 0.60, 0.28], [392.00, 0.90, 0.28],
+        [392.00, 1.20, 0.28], [349.23, 1.50, 0.28], [329.63, 1.80, 0.28], [293.66, 2.10, 0.28],
+        [261.63, 2.40, 0.28], [261.63, 2.70, 0.28], [293.66, 3.00, 0.28], [329.63, 3.30, 0.28],
+        [329.63, 3.60, 0.42], [293.66, 4.05, 0.16], [293.66, 4.25, 0.50]
+      ];
+      if (ctx) {
+        notes.forEach(function(n) {
+          const now = ctx.currentTime + n[1];
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(n[0], now);
+          gain.gain.setValueAtTime(0.001, now);
+          gain.gain.exponentialRampToValueAtTime(0.14, now + 0.03);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + n[2]);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + n[2] + 0.02);
+        });
+      }
+      const eq = document.getElementById(eqElementId);
+      if (eq) {
+        eq.classList.add('playing');
+        clearTimeout(eqTimer);
+        eqTimer = setTimeout(function() {
+          eq.classList.remove('playing');
+        }, 4800);
+      }
+    }
+
+    function launchStarBurst(count) {
+      const layer = document.getElementById('confetti-layer');
+      if (!layer) return;
+      const total = count || 12;
+      for (let i = 0; i < total; i++) {
+        const star = document.createElement('span');
+        star.className = 'star-particle';
+        star.textContent = '★';
+        const startX = 20 + Math.random() * 60;
+        const startY = 35 + Math.random() * 35;
+        const tx = (Math.random() - 0.5) * 260;
+        const ty = -80 - Math.random() * 180;
+        star.style.left = startX + '%';
+        star.style.top = startY + '%';
+        star.style.setProperty('--tx', tx + 'px');
+        star.style.setProperty('--ty', ty + 'px');
+        layer.appendChild(star);
+        setTimeout(function() {
+          if (star.parentNode) star.parentNode.removeChild(star);
+        }, 1000);
+      }
+    }
+
+    function toggleSound() {
+      appState.soundEnabled = !appState.soundEnabled;
+      updateSoundButtonUI();
+      if (appState.soundEnabled) playSuccessChime();
+      persistAppState();
+    }
+
+    function updateSoundButtonUI() {
+      const btn = document.getElementById('sound-toggle-btn');
+      const label = document.getElementById('sound-toggle-label');
+      if (!btn || !label) return;
+      btn.setAttribute('aria-pressed', appState.soundEnabled ? 'true' : 'false');
+      label.textContent = appState.soundEnabled ? 'Sons activés' : 'Sons coupés';
+    }
+
+    // =========================================================================
+    // 4. NAVIGATION & LOGIN GATE
+    // =========================================================================
+    function getFullPlayerName() {
+      return (appState.currentPlayer.firstName + ' ' + appState.currentPlayer.lastName).trim();
+    }
+
+    function switchWorkspace(target) {
+      activeWorkspace = target;
+      const gameMain = document.getElementById('workspace-game');
+      const teacherSec = document.getElementById('workspace-teacher');
+      const navGame = document.getElementById('nav-game-btn');
+      const navTeacher = document.getElementById('nav-teacher-btn');
+
+      if (!gameMain || !teacherSec || !navGame || !navTeacher) return;
+
+      if (target === 'teacher') {
+        gameMain.classList.add('hidden');
+        teacherSec.classList.remove('hidden');
+        navGame.setAttribute('aria-pressed', 'false');
+        navTeacher.setAttribute('aria-pressed', 'true');
+        renderTeacherDashboard();
+      } else {
+        teacherSec.classList.add('hidden');
+        gameMain.classList.remove('hidden');
+        navGame.setAttribute('aria-pressed', 'true');
+        navTeacher.setAttribute('aria-pressed', 'false');
+        syncGameView();
+      }
+      refreshIcons();
+    }
+
+    function syncGameView() {
+      const loginView = document.getElementById('view-login');
+      const hubView = document.getElementById('view-hub');
+      const arenaView = document.getElementById('view-arena');
+      const summaryView = document.getElementById('view-summary');
+      if (!loginView || !hubView || !arenaView || !summaryView) return;
+
+      if (!appState.currentPlayer.firstName || !appState.currentPlayer.lastName) {
+        loginView.classList.remove('hidden');
+        hubView.classList.add('hidden');
+        arenaView.classList.add('hidden');
+        summaryView.classList.add('hidden');
+      } else {
+        loginView.classList.add('hidden');
+        arenaView.classList.add('hidden');
+        summaryView.classList.add('hidden');
+        hubView.classList.remove('hidden');
+        renderHub();
+      }
+    }
+
+    function handleLoginSubmit(event) {
+      event.preventDefault();
+      const firstInput = document.getElementById('input-firstname');
+      const lastInput = document.getElementById('input-lastname');
+      const errBox = document.getElementById('login-error');
+      const errText = document.getElementById('login-error-text');
+      if (!firstInput || !lastInput || !errBox || !errText) return;
+
+      const first = firstInput.value.trim();
+      const last = lastInput.value.trim();
+
+      if (first.length < 2 || last.length < 2) {
+        errText.textContent = `Entre ton prénom et ton nom (au moins 2 lettres chacun) pour débloquer les épreuves.`;
+        errBox.classList.add('visible');
+        playWrongTone();
+        return;
+      }
+
+      errBox.classList.remove('visible');
+      appState.currentPlayer = { firstName: first, lastName: last };
+      playSuccessChime();
+      launchStarBurst(8);
+      persistAppState();
+      syncGameView();
+      refreshIcons();
+    }
+
+    function changePlayer() {
+      const firstInput = document.getElementById('input-firstname');
+      const lastInput = document.getElementById('input-lastname');
+      if (firstInput) firstInput.value = appState.currentPlayer.firstName;
+      if (lastInput) lastInput.value = appState.currentPlayer.lastName;
+      appState.currentPlayer = { firstName: '', lastName: '' };
+      persistAppState();
+      syncGameView();
+      refreshIcons();
+    }
+
+    // =========================================================================
+    // 5. HUB RENDERING, BADGES & REVISION MEMO
+    // =========================================================================
+    function computePlayerStats(playerFullName) {
+      const playerSessions = appState.sessions.filter(function(s) {
+        return s.playerName.toLowerCase() === playerFullName.toLowerCase();
+      });
+
+      const bestByModule = { capitals: null, dates: null, symbols: null, institutions: null };
+      let totalStars = 0;
+
+      playerSessions.forEach(function(s) {
+        totalStars += Number(s.starsEarned || 0);
+        if (bestByModule[s.moduleId] === null || s.percentage > bestByModule[s.moduleId]) {
+          bestByModule[s.moduleId] = s.percentage;
+        }
+      });
+
+      const unlocked = new Set();
+      if (playerSessions.length >= 1) unlocked.add('first_step');
+      if (bestByModule.capitals !== null && bestByModule.capitals >= 80) unlocked.add('capitals_ace');
+      if (bestByModule.dates !== null && bestByModule.dates >= 80) unlocked.add('time_keeper');
+      if (bestByModule.symbols !== null && bestByModule.symbols >= 80) unlocked.add('symbol_hero');
+      if (bestByModule.institutions !== null && bestByModule.institutions >= 80) unlocked.add('inst_expert');
+      if (playerSessions.some(function(s) { return s.percentage === 100; })) unlocked.add('gold_star');
+
+      return { playerSessions, bestByModule, totalStars, unlocked };
+    }
+
+    function renderHub() {
+      const fullName = getFullPlayerName();
+      const initials = (appState.currentPlayer.firstName.charAt(0) + appState.currentPlayer.lastName.charAt(0)).toUpperCase();
+
+      const initEl = document.getElementById('player-initials');
+      const greetEl = document.getElementById('player-greeting');
+      const starsEl = document.getElementById('hub-stars-count');
+      const badgesEl = document.getElementById('hub-badges-count');
+      const badgePill = document.getElementById('badges-progress-pill');
+
+      const stats = computePlayerStats(fullName);
+
+      if (initEl) initEl.textContent = initials || 'EU';
+      if (greetEl) greetEl.textContent = `Bonjour ${appState.currentPlayer.firstName} !`;
+      if (starsEl) starsEl.textContent = `${stats.totalStars} étoile${stats.totalStars > 1 ? 's' : ''}`;
+      if (badgesEl) badgesEl.textContent = `${stats.unlocked.size} / ${BADGES_CATALOG.length} badges`;
+      if (badgePill) badgePill.textContent = `${stats.unlocked.size} sur ${BADGES_CATALOG.length} débloqués`;
+
+      ['capitals', 'dates', 'symbols', 'institutions'].forEach(function(modId) {
+        const el = document.getElementById('best-' + modId);
+        if (!el) return;
+        const best = stats.bestByModule[modId];
+        if (best === null) {
+          el.textContent = `Pas encore jouée`;
+          el.style.color = 'var(--on-surface-variant)';
+        } else {
+          el.textContent = `Meilleur score : ${best} %`;
+          el.style.color = best >= 80 ? 'var(--positive)' : 'var(--primary)';
+        }
+      });
+
+      const shelf = document.getElementById('badges-shelf');
+      if (shelf) {
+        shelf.innerHTML = BADGES_CATALOG.map(function(b) {
+          const isUnlocked = stats.unlocked.has(b.id);
+          return `
+            <div class="trophy-chip ${isUnlocked ? 'unlocked' : ''}">
+              <div class="trophy-icon"><i data-lucide="${b.icon}" aria-hidden="true"></i></div>
+              <div class="trophy-info">
+                <strong>${b.name}</strong>
+                <span>${isUnlocked ? 'Débloqué !' : b.desc}</span>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+      refreshIcons();
+    }
+
+    function toggleMemo() {
+      const content = document.getElementById('memo-content');
+      const btn = document.getElementById('toggle-memo-btn');
+      const txt = document.getElementById('toggle-memo-text');
+      if (!content || !btn || !txt) return;
+
+      const isHidden = content.classList.contains('hidden');
+      if (isHidden) {
+        content.classList.remove('hidden');
+        btn.setAttribute('aria-expanded', 'true');
+        txt.textContent = `Fermer les fiches de révision`;
+        showMemoTab('capitals', content.querySelector('.memo-tabs button'));
+      } else {
+        content.classList.add('hidden');
+        btn.setAttribute('aria-expanded', 'false');
+        txt.textContent = `Ouvrir les fiches de révision`;
+      }
+    }
+
+    function showMemoTab(tabId, clickedBtn) {
+      const container = document.getElementById('memo-tab-body');
+      const tabsWrap = document.querySelector('.memo-tabs');
+      if (!container) return;
+
+      if (tabsWrap && clickedBtn) {
+        tabsWrap.querySelectorAll('button').forEach(function(b) {
+          b.className = 'btn btn-soft btn-sm';
+        });
+        clickedBtn.className = 'btn btn-primary btn-sm';
+      }
+
+      if (tabId === 'capitals') {
+        container.innerHTML = `<div class="memo-grid">` + EU_CAPITALS.map(function(c) {
+          return `<div class="memo-chip"><strong>${c.country}</strong><span>Capitale : ${c.capital}</span></div>`;
+        }).join('') + `</div>`;
+      } else if (tabId === 'dates') {
+        const timeline = [
+          { y: `9 mai 1950`, d: `Discours de Robert Schuman (marché commun et paix).` },
+          { y: `1957`, d: `Traité de Rome : 6 pays fondent la C.E.E. (Allemagne, Belgique, France, Italie, Luxembourg, Pays-Bas).` },
+          { y: `1973`, d: `Entrée du Danemark, du Royaume-Uni et de l’Irlande.` },
+          { y: `1981`, d: `Entrée de la Grèce.` },
+          { y: `1986`, d: `Entrée du Portugal et de l’Espagne.` },
+          { y: `1992`, d: `Création de l’Union européenne (12 membres) et projet de l’euro.` },
+          { y: `1993`, d: `Suppression des frontières (libre circulation des citoyens et marchandises).` },
+          { y: `1995`, d: `Entrée de la Suède, de la Finlande et de l’Autriche.` },
+          { y: `1er janv. 2002`, d: `Mise en circulation de l’euro (20 pays = Zone Euro).` },
+          { y: `2004`, d: `Entrée de 10 pays : Estonie, Lettonie, Lituanie, Pologne, Rép. Tchèque, Slovaquie, Hongrie, Slovénie, Malte, Chypre.` },
+          { y: `2007`, d: `Entrée de la Roumanie et de la Bulgarie.` },
+          { y: `2020`, d: `Brexit : le Royaume-Uni quitte l’U.E. (27 États membres actuels).` }
+        ];
+        container.innerHTML = `<div class="memo-grid">` + timeline.map(function(t) {
+          return `<div class="memo-chip"><strong>${t.y}</strong><span>${t.d}</span></div>`;
+        }).join('') + `</div>`;
+      } else if (tabId === 'symbols') {
+        container.innerHTML = `
+          <div style="display: grid; gap: var(--space-md);">
+            <div class="memo-grid">
+              <div class="memo-chip"><strong>9 mai — Journée de l’Europe</strong><span>Commémore le discours de Robert Schuman (1950) : paix, liberté, solidarité.</span></div>
+              <div class="memo-chip"><strong>Drapeau européen</strong><span>Fond bleu avec 12 étoiles jaunes en cercle (union, égalité, perfection ; fixe depuis le 26 mai 1986).</span></div>
+              <div class="memo-chip"><strong>Hymne : « Ode à la joie »</strong><span>IXe symphonie de Ludwig van Beethoven (1823), poème de Schiller (XVIIIe siècle).</span></div>
+              <div class="memo-chip"><strong>Devise (2000)</strong><span>« L’unité dans la diversité » : unis économiquement et politiquement, tout en gardant nos cultures.</span></div>
+              <div class="memo-chip"><strong>L’Euro (€)</strong><span>Inspiré de la lettre grecque epsilon (ε). Utilisé dans 20 pays depuis le 1er janvier 2002.</span></div>
+            </div>
+            <div class="hymn-player">
+              <div style="display: flex; align-items: center; gap: var(--space-md);">
+                <div class="eq-bars" id="memo-eq-bars" aria-hidden="true">
+                  <span class="eq-bar"></span><span class="eq-bar"></span><span class="eq-bar"></span><span class="eq-bar"></span>
+                </div>
+                <div>
+                  <strong>Écouter l’hymne européen</strong>
+                  <div style="font-size: 0.85rem; opacity: 0.9;">« Ode à la joie » — Ludwig van Beethoven</div>
+                </div>
+              </div>
+              <button type="button" class="btn btn-gold btn-sm" onclick="playOdeToJoy('memo-eq-bars')">
+                <i data-lucide="music" aria-hidden="true"></i>
+                <span>Jouer les notes</span>
+              </button>
+            </div>
+          </div>
+        `;
+        refreshIcons();
+      } else {
+        const insts = [
+          { n: `Parlement européen (France)`, d: `751 députés élus ; donne son avis sur les lois et vote le budget.` },
+          { n: `Commission européenne (Belgique)`, d: `Propose et applique les lois européennes.` },
+          { n: `Conseil de l’U.E. (Belgique)`, d: `Vote les lois européennes.` },
+          { n: `Cour de justice (Luxembourg)`, d: `Fait respecter les lois européennes.` },
+          { n: `Cour des comptes (Luxembourg)`, d: `27 membres (6 ans) ; vérifie la bonne utilisation de l’argent de l’U.E.` },
+          { n: `Banque centrale européenne (Allemagne)`, d: `Gère la politique monétaire, la valeur et les prix de l’euro.` },
+          { n: `Conseil européen (Chacun son tour)`, d: `Change de pays tous les 6 mois ; fixe les grandes orientations politiques.` }
+        ];
+        container.innerHTML = `<div class="memo-grid">` + insts.map(function(i) {
+          return `<div class="memo-chip"><strong>${i.n}</strong><span>${i.d}</span></div>`;
+        }).join('') + `</div>`;
+      }
+    }
+
+    // =========================================================================
+    // 6. GAME ENGINE (4 MODULES)
+    // =========================================================================
+    function shuffleArray(arr) {
+      const copy = arr.slice();
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        const tmp = copy[i];
+        copy[i] = copy[j];
+        copy[j] = tmp;
+      }
+      return copy;
+    }
+
+    function startModule(moduleId) {
+      arena.moduleId = moduleId;
+      arena.index = 0;
+      arena.score = 0;
+      arena.details = [];
+      arena.answeredCurrent = false;
+      arena.selectedCountry = null;
+      arena.selectedCapital = null;
+      arena.matchedCountries = new Set();
+      arena.firstAttemptRecorded = new Set();
+
+      const hubView = document.getElementById('view-hub');
+      const summaryView = document.getElementById('view-summary');
+      const arenaView = document.getElementById('view-arena');
+      const kickerEl = document.getElementById('arena-kicker');
+      const titleEl = document.getElementById('arena-title');
+
+      if (hubView) hubView.classList.add('hidden');
+      if (summaryView) summaryView.classList.add('hidden');
+      if (arenaView) arenaView.classList.remove('hidden');
+
+      const meta = MODULE_META[moduleId];
+      if (kickerEl && meta) kickerEl.textContent = meta.kicker;
+      if (titleEl && meta) titleEl.textContent = meta.title;
+
+      if (moduleId === 'capitals') {
+        const picked = shuffleArray(EU_CAPITALS).slice(0, 10);
+        arena.matchRounds = [picked.slice(0, 5), picked.slice(5, 10)];
+        arena.matchRoundIndex = 0;
+        setupMatchingRound();
+      } else {
+        if (moduleId === 'dates') arena.questions = shuffleArray(DATES_QUESTIONS);
+        if (moduleId === 'symbols') arena.questions = shuffleArray(SYMBOLS_QUESTIONS);
+        if (moduleId === 'institutions') arena.questions = shuffleArray(INSTITUTIONS_QUESTIONS);
+        renderQuizStep();
+      }
+      refreshIcons();
+    }
+
+    function exitArenaToHub() {
+      syncGameView();
+      refreshIcons();
+    }
+
+    function replayLastModule() {
+      if (arena.moduleId) startModule(arena.moduleId);
+    }
+
+    // --- 6A. Quiz Engine (Dates, Symbols, Institutions) ---
+    function renderQuizStep() {
+      const quizBody = document.getElementById('quiz-body');
+      const matchBody = document.getElementById('match-body');
+      const fbBox = document.getElementById('answer-feedback');
+      if (quizBody) quizBody.classList.remove('hidden');
+      if (matchBody) matchBody.classList.add('hidden');
+      if (fbBox) fbBox.classList.remove('visible', 'is-correct', 'is-wrong');
+
+      arena.answeredCurrent = false;
+      const q = arena.questions[arena.index];
+      const total = arena.questions.length;
+
+      const stepEl = document.getElementById('arena-step-label');
+      const pctEl = document.getElementById('arena-progress-pct');
+      const fillEl = document.getElementById('arena-progress-fill');
+      const scoreEl = document.getElementById('arena-score-pill');
+      const tagEl = document.getElementById('question-tag');
+      const promptEl = document.getElementById('question-prompt');
+      const hymnBox = document.getElementById('question-hymn-box');
+      const optionsGrid = document.getElementById('options-grid');
+
+      const pct = Math.round((arena.index / total) * 100);
+      if (stepEl) stepEl.textContent = `Question ${arena.index + 1} / ${total}`;
+      if (pctEl) pctEl.textContent = `${pct} %`;
+      if (fillEl) fillEl.style.width = `${pct}%`;
+      if (scoreEl) scoreEl.textContent = `Score : ${arena.score}`;
+      if (tagEl) tagEl.textContent = q.tag;
+      if (promptEl) promptEl.textContent = q.prompt;
+
+      if (hymnBox) {
+        if (q.hasHymn) hymnBox.classList.remove('hidden');
+        else hymnBox.classList.add('hidden');
+      }
+
+      if (optionsGrid) {
+        const shuffledOptions = shuffleArray(q.options);
+        optionsGrid.innerHTML = shuffledOptions.map(function(opt, idx) {
+          return `
+            <button type="button" class="option-btn" data-opt-index="${idx}" onclick="submitQuizAnswer(this)">
+              <span>${opt}</span>
+              <i data-lucide="chevron-right" aria-hidden="true"></i>
+            </button>
+          `;
+        }).join('');
+        optionsGrid.querySelectorAll('.option-btn').forEach(function(btn, idx) {
+          btn.dataset.value = shuffledOptions[idx];
+        });
+      }
+      refreshIcons();
+    }
+
+    function submitQuizAnswer(btn) {
+      if (arena.answeredCurrent) return;
+      arena.answeredCurrent = true;
+
+      const q = arena.questions[arena.index];
+      const chosen = btn.dataset.value;
+      const isCorrect = chosen === q.answer;
+
+      if (isCorrect) {
+        arena.score += 1;
+        playSuccessChime();
+        launchStarBurst(10);
+      } else {
+        playWrongTone();
+      }
+
+      arena.details.push({
+        question: q.prompt,
+        userAnswer: chosen,
+        expectedAnswer: q.answer,
+        isCorrect: isCorrect,
+        explanation: q.explanation
+      });
+
+      const optionsGrid = document.getElementById('options-grid');
+      if (optionsGrid) {
+        optionsGrid.querySelectorAll('.option-btn').forEach(function(b) {
+          b.disabled = true;
+          if (b.dataset.value === q.answer) {
+            b.classList.add('correct');
+          } else if (b === btn && !isCorrect) {
+            b.classList.add('wrong');
+          }
+        });
+      }
+
+      const scoreEl = document.getElementById('arena-score-pill');
+      if (scoreEl) scoreEl.textContent = `Score : ${arena.score}`;
+
+      const fbBox = document.getElementById('answer-feedback');
+      const fbTitle = document.getElementById('feedback-title');
+      const fbExp = document.getElementById('feedback-explanation');
+      const nextBtn = document.getElementById('next-step-btn');
+
+      if (fbBox && fbTitle && fbExp && nextBtn) {
+        fbBox.classList.remove('is-correct', 'is-wrong');
+        fbBox.classList.add('visible', isCorrect ? 'is-correct' : 'is-wrong');
+        fbTitle.textContent = isCorrect ? `Bravo ! Bonne réponse (+1 étoile)` : `Pas tout à fait ! La réponse était : ${q.answer}`;
+        fbExp.textContent = q.explanation;
+        const isLast = arena.index + 1 >= arena.questions.length;
+        const span = nextBtn.querySelector('span');
+        if (span) span.textContent = isLast ? `Voir mon résultat` : `Question suivante`;
+      }
+    }
+
+    function advanceArena() {
+      if (arena.moduleId === 'capitals') {
+        if (arena.matchRoundIndex + 1 < arena.matchRounds.length) {
+          arena.matchRoundIndex += 1;
+          setupMatchingRound();
+        } else {
+          finishModule(10);
+        }
+      } else {
+        if (arena.index + 1 < arena.questions.length) {
+          arena.index += 1;
+          renderQuizStep();
+        } else {
+          finishModule(arena.questions.length);
+        }
+      }
+    }
+
+    // --- 6B. Capitals Matching Engine ---
+    function setupMatchingRound() {
+      const quizBody = document.getElementById('quiz-body');
+      const matchBody = document.getElementById('match-body');
+      const fbBox = document.getElementById('answer-feedback');
+      if (quizBody) quizBody.classList.add('hidden');
+      if (matchBody) matchBody.classList.remove('hidden');
+      if (fbBox) fbBox.classList.remove('visible', 'is-correct', 'is-wrong');
+
+      arena.selectedCountry = null;
+      arena.selectedCapital = null;
+      arena.matchedCountries = new Set();
+
+      const currentPairs = arena.matchRounds[arena.matchRoundIndex];
+      const roundLabel = document.getElementById('match-round-label');
+      if (roundLabel) roundLabel.textContent = `Manche ${arena.matchRoundIndex + 1} sur ${arena.matchRounds.length}`;
+
+      updateCapitalsProgress();
+
+      const countriesWrap = document.getElementById('match-countries');
+      const capitalsWrap = document.getElementById('match-capitals');
+      if (countriesWrap) {
+        countriesWrap.innerHTML = currentPairs.map(function(p) {
+          return `<button type="button" class="match-pill" data-country="${p.country}" onclick="selectCountryPill(this)"><span>${p.country}</span><i data-lucide="flag" aria-hidden="true"></i></button>`;
+        }).join('');
+      }
+      if (capitalsWrap) {
+        const shuffledCaps = shuffleArray(currentPairs);
+        capitalsWrap.innerHTML = shuffledCaps.map(function(p) {
+          return `<button type="button" class="match-pill" data-capital="${p.capital}" onclick="selectCapitalPill(this)"><span>${p.capital}</span><i data-lucide="map-pin" aria-hidden="true"></i></button>`;
+        }).join('');
+      }
+      refreshIcons();
+    }
+
+    function updateCapitalsProgress() {
+      const doneTotal = (arena.matchRoundIndex * 5) + arena.matchedCountries.size;
+      const pct = Math.round((doneTotal / 10) * 100);
+      const stepEl = document.getElementById('arena-step-label');
+      const pctEl = document.getElementById('arena-progress-pct');
+      const fillEl = document.getElementById('arena-progress-fill');
+      const scoreEl = document.getElementById('arena-score-pill');
+
+      if (stepEl) stepEl.textContent = `Paires trouvées : ${doneTotal} / 10`;
+      if (pctEl) pctEl.textContent = `${pct} %`;
+      if (fillEl) fillEl.style.width = `${pct}%`;
+      if (scoreEl) scoreEl.textContent = `Score : ${arena.score}`;
+    }
+
+    function selectCountryPill(btn) {
+      const country = btn.dataset.country;
+      if (arena.matchedCountries.has(country)) return;
+      document.querySelectorAll('#match-countries .match-pill').forEach(function(el) {
+        el.classList.remove('active');
+      });
+      arena.selectedCountry = country;
+      btn.classList.add('active');
+      if (arena.selectedCapital) evaluateMatchPair();
+    }
+
+    function selectCapitalPill(btn) {
+      if (btn.disabled) return;
+      document.querySelectorAll('#match-capitals .match-pill').forEach(function(el) {
+        el.classList.remove('active');
+      });
+      arena.selectedCapital = btn.dataset.capital;
+      btn.classList.add('active');
+      if (arena.selectedCountry) evaluateMatchPair();
+    }
+
+    function evaluateMatchPair() {
+      const country = arena.selectedCountry;
+      const capital = arena.selectedCapital;
+      const currentPairs = arena.matchRounds[arena.matchRoundIndex];
+      const pairObj = currentPairs.find(function(p) { return p.country === country; });
+      if (!pairObj) return;
+
+      const isMatch = pairObj.capital === capital;
+      const countryBtn = document.querySelector(`#match-countries .match-pill[data-country="${country}"]`);
+      const capBtn = document.querySelector(`#match-capitals .match-pill[data-capital="${capital}"]`);
+
+      if (!arena.firstAttemptRecorded.has(country)) {
+        arena.firstAttemptRecorded.add(country);
+        if (isMatch) arena.score += 1;
+        arena.details.push({
+          question: `Quelle est la capitale de : ${country} ?`,
+          userAnswer: capital,
+          expectedAnswer: pairObj.capital,
+          isCorrect: isMatch,
+          explanation: pairObj.note
+        });
+      }
+
+      const fbBox = document.getElementById('answer-feedback');
+      const fbTitle = document.getElementById('feedback-title');
+      const fbExp = document.getElementById('feedback-explanation');
+      const nextBtn = document.getElementById('next-step-btn');
+
+      if (isMatch) {
+        arena.matchedCountries.add(country);
+        if (countryBtn) {
+          countryBtn.classList.remove('active');
+          countryBtn.classList.add('matched');
+          countryBtn.disabled = true;
+        }
+        if (capBtn) {
+          capBtn.classList.remove('active');
+          capBtn.classList.add('matched');
+          capBtn.disabled = true;
+        }
+        playSuccessChime();
+        launchStarBurst(7);
+        updateCapitalsProgress();
+
+        const roundComplete = arena.matchedCountries.size === currentPairs.length;
+        if (fbBox && fbTitle && fbExp && nextBtn) {
+          fbBox.classList.remove('is-wrong');
+          fbBox.classList.add('visible', 'is-correct');
+          fbTitle.textContent = `Exact ! ${country} → ${pairObj.capital}`;
+          fbExp.textContent = pairObj.note;
+          if (roundComplete) {
+            nextBtn.classList.remove('hidden');
+            const span = nextBtn.querySelector('span');
+            if (span) span.textContent = arena.matchRoundIndex + 1 < arena.matchRounds.length ? `Manche suivante` : `Voir mon résultat`;
+          } else {
+            nextBtn.classList.add('hidden');
+          }
+        }
+      } else {
+        playWrongTone();
+        if (countryBtn) {
+          countryBtn.classList.remove('active');
+          countryBtn.classList.add('shake');
+          setTimeout(function() { countryBtn.classList.remove('shake'); }, 380);
+        }
+        if (capBtn) {
+          capBtn.classList.remove('active');
+          capBtn.classList.add('shake');
+          setTimeout(function() { capBtn.classList.remove('shake'); }, 380);
+        }
+        if (fbBox && fbTitle && fbExp && nextBtn) {
+          fbBox.classList.remove('is-correct');
+          fbBox.classList.add('visible', 'is-wrong');
+          fbTitle.textContent = `Oups ! ${capital} n’est pas la capitale de ${country}.`;
+          fbExp.textContent = `Essaie encore de trouver la bonne paire sur le tableau !`;
+          nextBtn.classList.add('hidden');
+        }
+      }
+
+      arena.selectedCountry = null;
+      arena.selectedCapital = null;
+    }
+
+    // --- 6C. Finish Module & Save Session ---
+    function finishModule(totalCount) {
+      const fullName = getFullPlayerName();
+      const prevStats = computePlayerStats(fullName);
+      const pct = Math.round((arena.score / totalCount) * 100);
+      const starsEarned = pct === 100 ? 3 : pct >= 75 ? 2 : pct >= 40 ? 1 : 0;
+
+      const sessionObj = {
+        id: 'sess_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
+        playerName: fullName,
+        firstName: appState.currentPlayer.firstName,
+        lastName: appState.currentPlayer.lastName,
+        timestamp: new Date().toISOString(),
+        moduleId: arena.moduleId,
+        moduleTitle: MODULE_META[arena.moduleId].title,
+        score: arena.score,
+        total: totalCount,
+        percentage: pct,
+        starsEarned: starsEarned,
+        details: arena.details.slice()
+      };
+
+      appState.sessions.unshift(sessionObj);
+      persistAppState();
+
+      const newStats = computePlayerStats(fullName);
+      const newlyUnlocked = BADGES_CATALOG.filter(function(b) {
+        return newStats.unlocked.has(b.id) && !prevStats.unlocked.has(b.id);
+      });
+
+      playFanfare();
+      launchStarBurst(20);
+      renderSummaryView(sessionObj, newlyUnlocked);
+    }
+
+    function renderSummaryView(session, newlyUnlocked) {
+      const arenaView = document.getElementById('view-arena');
+      const summaryView = document.getElementById('view-summary');
+      if (arenaView) arenaView.classList.add('hidden');
+      if (summaryView) summaryView.classList.remove('hidden');
+
+      const badgeEl = document.getElementById('summary-badge');
+      const headingEl = document.getElementById('summary-heading');
+      const scoreEl = document.getElementById('summary-score-value');
+      const pctEl = document.getElementById('summary-pct-caption');
+      const newBadgesBox = document.getElementById('summary-new-badges');
+      const newBadgesList = document.getElementById('summary-new-badges-list');
+      const detailsList = document.getElementById('summary-details-list');
+
+      if (badgeEl) badgeEl.textContent = session.moduleTitle;
+      if (headingEl) {
+        const msg = session.percentage >= 80
+          ? `Bravo ${appState.currentPlayer.firstName} !`
+          : session.percentage >= 50
+          ? `Bien joué ${appState.currentPlayer.firstName} !`
+          : `Continue comme ça ${appState.currentPlayer.firstName} !`;
+        headingEl.textContent = msg;
+      }
+      if (scoreEl) scoreEl.textContent = `${session.score} / ${session.total}`;
+      if (pctEl) pctEl.textContent = `${session.percentage} % de réussite • +${session.starsEarned} ★`;
+
+      if (newBadgesBox && newBadgesList) {
+        if (newlyUnlocked.length > 0) {
+          newBadgesBox.classList.remove('hidden');
+          newBadgesList.innerHTML = newlyUnlocked.map(function(b) {
+            return `<span class="badge badge-gold"><i data-lucide="${b.icon}" aria-hidden="true"></i> ${b.name}</span>`;
+          }).join('');
+        } else {
+          newBadgesBox.classList.add('hidden');
+        }
+      }
+
+      if (detailsList) {
+        detailsList.innerHTML = renderDetailsCardsHtml(session.details);
+      }
+      refreshIcons();
+    }
+
+    function renderDetailsCardsHtml(details) {
+      if (!Array.isArray(details) || details.length === 0) {
+        return `<p style="color: var(--on-surface-variant);">Aucun détail disponible.</p>`;
+      }
+      return details.map(function(d, idx) {
+        return `
+          <div class="detail-item">
+            <div class="detail-item-head">
+              <strong>${idx + 1}. ${d.question}</strong>
+              <span class="badge ${d.isCorrect ? 'badge-positive' : 'badge-error'}">
+                ${d.isCorrect ? 'Correct' : 'À revoir'}
+              </span>
+            </div>
+            <div style="font-size: 0.92rem;">
+              <span>Réponse donnée : <strong>${d.userAnswer}</strong></span>
+              ${!d.isCorrect ? ` • <span style="color: var(--positive);">Réponse attendue : <strong>${d.expectedAnswer}</strong></span>` : ''}
+            </div>
+            <div style="font-size: 0.85rem; color: var(--on-surface-variant);">${d.explanation}</div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // =========================================================================
+    // 7. TEACHER / PARENT DASHBOARD
+    // =========================================================================
+    function formatDateTime(isoString) {
+      try {
+        const d = new Date(isoString);
+        return d.toLocaleString('fr-FR', {
+          day: '2-digit',
+          month: '2-digit',
+          year: 'numeric',
+          hour: '2-digit',
+          minute: '2-digit'
+        });
+      } catch (e) {
+        return isoString;
+      }
+    }
+
+    function renderTeacherDashboard() {
+      const sessions = appState.sessions;
+
+      // Populate student filter dynamically while preserving selection
+      const studentSelect = document.getElementById('filter-student');
+      const moduleSelect = document.getElementById('filter-module');
+      const selectedStudent = studentSelect ? studentSelect.value : 'all';
+      const selectedModule = moduleSelect ? moduleSelect.value : 'all';
+
+      const uniqueStudents = Array.from(new Set(sessions.map(function(s) { return s.playerName; })));
+      if (studentSelect) {
+        studentSelect.innerHTML = `<option value="all">Tous les élèves (${uniqueStudents.length})</option>` +
+          uniqueStudents.map(function(name) {
+            return `<option value="${name}">${name}</option>`;
+          }).join('');
+        if (uniqueStudents.includes(selectedStudent)) {
+          studentSelect.value = selectedStudent;
+        }
+      }
+
+      // Compute KPIs across all sessions
+      const kpiSessions = document.getElementById('kpi-sessions');
+      const kpiStudents = document.getElementById('kpi-students');
+      const kpiAvg = document.getElementById('kpi-avg');
+      const kpiBest = document.getElementById('kpi-best');
+      const kpiBestCap = document.getElementById('kpi-best-caption');
+
+      if (kpiSessions) kpiSessions.textContent = String(sessions.length);
+      if (kpiStudents) kpiStudents.textContent = String(uniqueStudents.length);
+
+      if (sessions.length > 0) {
+        const avg = Math.round(sessions.reduce(function(acc, s) { return acc + Number(s.percentage || 0); }, 0) / sessions.length);
+        const bestSession = sessions.reduce(function(best, cur) {
+          return cur.percentage > best.percentage ? cur : best;
+        }, sessions[0]);
+        if (kpiAvg) kpiAvg.textContent = `${avg} %`;
+        if (kpiBest) kpiBest.textContent = `${bestSession.percentage} %`;
+        if (kpiBestCap) kpiBestCap.textContent = `${bestSession.playerName} • ${bestSession.moduleTitle}`;
+      } else {
+        if (kpiAvg) kpiAvg.textContent = `0 %`;
+        if (kpiBest) kpiBest.textContent = `—`;
+        if (kpiBestCap) kpiBestCap.textContent = `Aucune session encore`;
+      }
+
+      // Filter rows
+      const currentStudentFilter = studentSelect ? studentSelect.value : 'all';
+      const currentModuleFilter = moduleSelect ? moduleSelect.value : 'all';
+      const filtered = sessions.filter(function(s) {
+        const okStudent = currentStudentFilter === 'all' || s.playerName === currentStudentFilter;
+        const okModule = currentModuleFilter === 'all' || s.moduleId === currentModuleFilter;
+        return okStudent && okModule;
+      });
+
+      const emptyEl = document.getElementById('teacher-empty');
+      const wrapEl = document.getElementById('teacher-table-wrap');
+      const tbody = document.getElementById('teacher-history-tbody');
+      if (!emptyEl || !wrapEl || !tbody) return;
+
+      if (filtered.length === 0) {
+        emptyEl.classList.remove('hidden');
+        wrapEl.classList.add('hidden');
+        tbody.innerHTML = '';
+        return;
+      }
+
+      emptyEl.classList.add('hidden');
+      wrapEl.classList.remove('hidden');
+
+      tbody.innerHTML = filtered.map(function(s) {
+        const isExpanded = expandedSessionId === s.id;
+        const barColor = s.percentage >= 80 ? 'green' : 'blue';
+        return `
+          <tr>
+            <td><strong>${s.playerName}</strong></td>
+            <td>${formatDateTime(s.timestamp)}</td>
+            <td><span class="badge badge-blue">${s.moduleTitle}</span></td>
+            <td><strong>${s.score} / ${s.total}</strong></td>
+            <td style="min-width: 140px;">
+              <div style="display: flex; align-items: center; gap: var(--space-sm);">
+                <div class="progress-track" style="height: 10px; flex: 1;">
+                  <div class="progress-fill ${barColor}" style="width: ${s.percentage}%;"></div>
+                </div>
+                <strong>${s.percentage} %</strong>
+              </div>
+            </td>
+            <td>
+              <button type="button" class="btn btn-soft btn-sm" onclick="toggleSessionDetails('${s.id}')" aria-expanded="${isExpanded ? 'true' : 'false'}">
+                <i data-lucide="${isExpanded ? 'chevron-up' : 'eye'}" aria-hidden="true"></i>
+                <span>${isExpanded ? 'Masquer' : 'Détails'}</span>
+              </button>
+            </td>
+          </tr>
+          ${isExpanded ? `
+            <tr class="detail-row">
+              <td colspan="6">
+                <div style="margin-bottom: var(--space-sm); font-weight: 800; color: var(--primary);">
+                  Détail de la session — ${s.playerName} (${s.moduleTitle}, ${formatDateTime(s.timestamp)})
+                </div>
+                <div class="detail-list">
+                  ${renderDetailsCardsHtml(s.details)}
+                </div>
+              </td>
+            </tr>
+          ` : ''}
+        `;
+      }).join('');
+      refreshIcons();
+    }
+
+    function toggleSessionDetails(sessionId) {
+      expandedSessionId = expandedSessionId === sessionId ? null : sessionId;
+      renderTeacherDashboard();
+    }
+
+    function clearHistory(btn) {
+      if (!btn) return;
+      if (btn.dataset.armed !== 'true') {
+        btn.dataset.armed = 'true';
+        const span = btn.querySelector('span');
+        if (span) span.textContent = `Confirmer la suppression`;
+        setTimeout(function() {
+          if (btn.dataset.armed === 'true') {
+            btn.dataset.armed = 'false';
+            if (span) span.textContent = `Effacer l’historique`;
+          }
+        }, 4000);
+        return;
+      }
+      btn.dataset.armed = 'false';
+      const span = btn.querySelector('span');
+      if (span) span.textContent = `Effacer l’historique`;
+      appState.sessions = [];
+      expandedSessionId = null;
+      persistAppState();
+      renderTeacherDashboard();
+      if (activeWorkspace === 'game') renderHub();
+    }
+
+    function exportHistoryCsv() {
+      if (appState.sessions.length === 0) return;
+      const rows = [
+        [`Élève`, `Date et heure`, `Épreuve`, `Score`, `Total`, `Pourcentage`, `Étoiles`]
+      ];
+      appState.sessions.forEach(function(s) {
+        rows.push([
+          `"${String(s.playerName).replace(/"/g, '""')}"`,
+          `"${formatDateTime(s.timestamp)}"`,
+          `"${String(s.moduleTitle).replace(/"/g, '""')}"`,
+          s.score,
+          s.total,
+          s.percentage + '%',
+          s.starsEarned
+        ]);
+      });
+      const csv = rows.map(function(r) { return r.join(';'); }).join('\n');
+      if (window.notebookAppApi && typeof window.notebookAppApi.triggerFileDownload === 'function') {
+        window.notebookAppApi.triggerFileDownload({
+          content: csv,
+          contentType: 'text/csv',
+          encoding: 'UTF-8',
+          filename: 'resultats-aventure-europeenne.csv'
+        });
+      }
+    }
+
+    // =========================================================================
+    // 8. INIT & BOOTSTRAP
+    // =========================================================================
+    function refreshIcons() {
+      if (window.lucide && typeof window.lucide.createIcons === 'function') {
+        window.lucide.createIcons();
+      }
+    }
+
+    async function initApp() {
+      await loadAppState();
+      updateSoundButtonUI();
+      syncGameView();
+      refreshIcons();
+      if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === 'function') {
+        window.notebookAppApi.notifyAppReady();
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', initApp);
+  </script>
+</body>
+</html>
